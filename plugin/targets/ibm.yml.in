@@ -17,6 +17,9 @@ config:
   gen-target-backend: true
   preprocessor-defines: ["-D CUDAQ_QUANTUM_DEVICE"]
   link-libs: ["-lcudaq-rest-qpu"]
+  # CUDA-Q 0.17 loads this library at run time only if the target names it
+  # here (on the Python path nothing links it). CUDA-Q 0.16 reads the key too, but only with the full file name.
+  plugin-libraries: ["libcudaq-rest-qpu.so"]
   # CUDA-Q decomposes every kernel into a small textbook gate set, routes it
   # on the chip's wiring (qubit-mapping; IBMServerHelper writes the device
   # file and fills %QPU_ARCH%, see Layout.h), and prints it as OpenQASM 2.

@@ -135,16 +135,16 @@ os.remove(f.name)
 
 # M3: if /properties cannot be read the plugin must stop, not guess (decision
 # 0009, item 3). The fake server answers 503 for this backend's properties.
-cudaq.set_target("ibm",
-                 backend="ibm_no_properties",
-                 url=f"http://localhost:{PORT}/api",
-                 iam_url=f"http://localhost:{PORT}/identity/token")
 kernel = cudaq.make_kernel()
 q = kernel.qalloc(2)
 kernel.h(q[0])
 kernel.cx(q[0], q[1])
 kernel.mz(q)
 try:
+    cudaq.set_target("ibm",
+                     backend="ibm_no_properties",
+                     url=f"http://localhost:{PORT}/api",
+                     iam_url=f"http://localhost:{PORT}/identity/token")
     cudaq.sample(kernel, shots_count=3)
 except Exception as e:  # noqa: BLE001
     assert "/properties" in str(e), e
