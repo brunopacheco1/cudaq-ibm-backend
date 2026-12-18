@@ -89,7 +89,9 @@ When you add a rewrite rule (after Bruno has derived it), add a case to `kRuleCa
   GitHub.
 - **Releases.** A version tag (`v0.1.0`) publishes wheels to a GitHub Release
   ([docs/development.md](docs/development.md) §7). Only Bruno creates tags and releases;
-  an agent never does, and never uploads to PyPI.
+  an agent never does, and never uploads to PyPI. Supported CUDA-Q versions, ports and
+  the release rules: [docs/maintenance.md](docs/maintenance.md). Human contributors:
+  [CONTRIBUTING.md](CONTRIBUTING.md).
 - **Names.** The package is `qasm3-qpu-bridge` (import `qasm3_qpu_bridge`). Do not put
   "IBM", "CUDA-Q" or "cudaq" into a new package, module or project name; text-only
   references in descriptions and docs are fine ([decision 0020](docs/decisions/0020-rename-to-qasm3-qpu-bridge.md)).

@@ -241,6 +241,12 @@ compares the plugin's results with CUDA-Q's own simulator. All commands:
    their status are in [docs/roadmap.md](docs/roadmap.md).
 3. **Docs, a blog post**, and a conversation with the CUDA-Q maintainers.
 
+## Contributing and support
+
+Contributions are welcome: [CONTRIBUTING.md](CONTRIBUTING.md). Each release supports one
+CUDA-Q minor version, currently 0.17; how ports and releases happen, and response times:
+[docs/maintenance.md](docs/maintenance.md). Security problems: [SECURITY.md](SECURITY.md).
+
 ## License and trademarks
 
 Apache-2.0, the same license as CUDA-Q and Qiskit. Parts of `plugin/` and `tests/` are
