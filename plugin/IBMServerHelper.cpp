@@ -87,7 +87,7 @@ class IBMServerHelper : public ServerHelper {
   // Device file we wrote (empty when the user gave mapping_file).
   std::string ownDeviceFile;
   // Pauses before the 2nd and 3rd try of the results GET (quality step 2).
-  // Tests override them with CUDAQ_IBM_RETRY_WAITS_MS, a comma-separated
+  // Tests override them with QASM3_QPU_BRIDGE_RETRY_WAITS_MS, a comma-separated
   // list (empty: no retry).
   std::vector<int> retryWaitsMs{2000, 4000};
   // Job status words we did not know and already warned about.
@@ -294,9 +294,9 @@ class IBMServerHelper : public ServerHelper {
   // then replaces the previous one in one rename, so CUDA-Q never reads a
   // half-written file. Same path on every compile; removed in the destructor.
   void writeDeviceFile(const std::string &text) {
-    std::string tmp =
-        (std::filesystem::temp_directory_path() / "cudaq-ibm-device-XXXXXX")
-            .string();
+    std::string tmp = (std::filesystem::temp_directory_path() /
+                       "qasm3-qpu-bridge-device-XXXXXX")
+                          .string();
     const int fd = mkstemp(tmp.data());
     if (fd < 0)
       throw std::runtime_error("IBM: cannot create the device file " + tmp);
@@ -414,7 +414,7 @@ public:
     apiKey = requiredEnv("IBM_QUANTUM_API_KEY");
     crn = requiredEnv("IBM_QUANTUM_CRN");
 
-    if (const char *waits = std::getenv("CUDAQ_IBM_RETRY_WAITS_MS")) {
+    if (const char *waits = std::getenv("QASM3_QPU_BRIDGE_RETRY_WAITS_MS")) {
       retryWaitsMs.clear();
       std::stringstream list(waits);
       std::string item;

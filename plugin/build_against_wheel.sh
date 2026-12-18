@@ -18,7 +18,7 @@
 #     <output-dir>/lib/libcudaq-serverhelper-ibm.so
 #     <output-dir>/targets/ibm.yml
 # Environment: PYTHON (default python3), CXX (default g++),
-#     CUDAQ_IBM_CACHE (default build/cache; the downloaded headers).
+#     QASM3_QPU_BRIDGE_CACHE (default build/cache; the downloaded headers).
 #
 # Linux only for now. The library works on systems with a C library at
 # least as new as the build machine's; release wheels need an older build
@@ -30,7 +30,7 @@ here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 out="${1:-build/external/ibm}"
 python="${PYTHON:-python3}"
 cxx="${CXX:-g++}"
-cache="${CUDAQ_IBM_CACHE:-build/cache}"
+cache="${QASM3_QPU_BRIDGE_CACHE:-build/cache}"
 
 # 1. Ask the installed cudaq where it lives and what it was built from.
 #    cudaq.__version__ looks like:

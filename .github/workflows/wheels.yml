@@ -48,7 +48,7 @@ jobs:
         run: |
           docker run --rm -v "$PWD":/io -w /io \
             -e PYTHON=/opt/python/cp312-cp312/bin/python \
-            -e CUDAQ_IBM_REQUIRE_PORTABLE=1 \
+            -e QASM3_QPU_BRIDGE_REQUIRE_PORTABLE=1 \
             -e CUDAQ_BUILD_VERSION \
             quay.io/pypa/manylinux_2_28_${{ matrix.arch }} \
             bash -c 'set -euo pipefail
@@ -128,7 +128,7 @@ jobs:
           version="${GITHUB_REF_NAME#v}"
           ls -l dist
           for arch in x86_64 aarch64; do
-            wheel="dist/cudaq_ibm-${version}-py3-none-manylinux_2_28_${arch}.whl"
+            wheel="dist/qasm3_qpu_bridge-${version}-py3-none-manylinux_2_28_${arch}.whl"
             test -f "$wheel" || {
               echo "error: no $wheel. Does the tag match the version in" \
                    "plugin/packaging/pyproject.toml?"; exit 1; }
@@ -142,5 +142,5 @@ jobs:
           prerelease=""
           if [[ "$version" =~ [a-z] ]]; then prerelease="--prerelease"; fi
           gh release create "$GITHUB_REF_NAME" dist/*.whl \
-            --title "cudaq-ibm $version" --generate-notes --verify-tag \
+            --title "qasm3-qpu-bridge $version" --generate-notes --verify-tag \
             $prerelease

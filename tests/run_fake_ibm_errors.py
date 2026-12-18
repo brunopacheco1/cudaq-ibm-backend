@@ -140,7 +140,7 @@ def check(name: str) -> tuple[bool, str]:
             [sys.executable, __file__, "--case", name],
             capture_output=True, text=True, timeout=120,
             env=dict(os.environ, PYTHONUNBUFFERED="1",
-                     **({"CUDAQ_IBM_RETRY_WAITS_MS": RETRY_WAITS_MS[name]}
+                     **({"QASM3_QPU_BRIDGE_RETRY_WAITS_MS": RETRY_WAITS_MS[name]}
                         if name in RETRY_WAITS_MS else {})))
     finally:
         server_lines = stop_server(process, log)

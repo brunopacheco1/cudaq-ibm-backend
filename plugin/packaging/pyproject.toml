@@ -7,13 +7,15 @@ requires = ["setuptools>=77"]   # 77: the `license` and `license-files` keys
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "cudaq-ibm"              # working name, to settle before PyPI (docs/decisions/0015)
+name = "qasm3-qpu-bridge"       # no IBM or NVIDIA name in it: docs/decisions/0020
 version = "0.1.0"            # the release tag must be "v" + this
-description = "Run CUDA-Q kernels on IBM Quantum hardware: cudaq.set_target(\"ibm\"). Unofficial, not affiliated with IBM or NVIDIA."
+description = "Unofficial CUDA-Q backend for IBM Quantum hardware: cudaq.set_target(\"ibm\"). Not affiliated with IBM or NVIDIA."
 readme = "README.md"
 license = "Apache-2.0"
 license-files = ["LICENSE", "NOTICE"]
 requires-python = ">=3.11"
+# Text-only references, so that a search for "cudaq ibm" finds the package.
+keywords = ["CUDA-Q", "cudaq", "IBM Quantum", "IBM", "ibm_fez", "OpenQASM 3", "quantum computing", "QPU"]
 # One library file serves every cudaq release listed in the CI matrix
 # (.github/workflows/wheels.yml). Widen this only together with that list.
 dependencies = ["cudaq>=0.16.0,<0.17"]
@@ -22,13 +24,13 @@ dependencies = ["cudaq>=0.16.0,<0.17"]
 Repository = "https://github.com/brunopacheco1/cudaq-ibm-backend"
 
 [project.entry-points."cudaq.backends"]
-ibm = "cudaq_ibm_plugin:register"
+ibm = "qasm3_qpu_bridge:register"
 
 # lib/ and targets/ hold no Python code. setuptools still wants every folder
 # inside a package named here, or it warns that the folder "would be ignored".
 [tool.setuptools]
-packages = ["cudaq_ibm_plugin", "cudaq_ibm_plugin.lib", "cudaq_ibm_plugin.targets"]
+packages = ["qasm3_qpu_bridge", "qasm3_qpu_bridge.lib", "qasm3_qpu_bridge.targets"]
 
 [tool.setuptools.package-data]
-"cudaq_ibm_plugin.lib" = ["*.so"]
-"cudaq_ibm_plugin.targets" = ["*.yml"]
+"qasm3_qpu_bridge.lib" = ["*.so"]
+"qasm3_qpu_bridge.targets" = ["*.yml"]

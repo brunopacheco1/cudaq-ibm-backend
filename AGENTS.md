@@ -5,7 +5,8 @@ Instructions for AI coding agents working in this repository. Humans: see
 
 ## What this is
 
-An open-source IBM Quantum backend for CUDA-Q, and a **learning project** for its owner,
+`qasm3-qpu-bridge` (this repository is still named `cudaq-ibm-backend`): an unofficial
+IBM Quantum backend for CUDA-Q, and a **learning project** for its owner,
 Bruno. Two parts:
 
 - `src/cudaq_ibm/`: phase 1 Python prototype (CUDA-Q -> Qiskit -> IBM REST). Done; it is the
@@ -47,7 +48,7 @@ python3 tests/run_fake_ibm_results.py         # 26 OK lines (results; starts its
 python3 tests/run_fake_ibm_errors.py          # 15 OK lines (input checks, errors, results retry; own server)
 
 # The wheel: build it, then test it as installed (fresh environment, same two scripts).
-plugin/build_wheel.sh                         # writes dist/cudaq_ibm-<version>-py3-none-<platform>.whl
+plugin/build_wheel.sh                         # writes dist/qasm3_qpu_bridge-<version>-py3-none-<platform>.whl
 plugin/test_wheel.sh dist/*.whl 0.16.0        # ends with "RESULT: the wheel ... passes all four checks."
 ```
 
@@ -89,6 +90,10 @@ When you add a rewrite rule (after Bruno has derived it), add a case to `kRuleCa
 - **Releases.** A version tag (`v0.1.0`) publishes wheels to a GitHub Release
   ([docs/development.md](docs/development.md) §7). Only Bruno creates tags and releases;
   an agent never does, and never uploads to PyPI.
+- **Names.** The package is `qasm3-qpu-bridge` (import `qasm3_qpu_bridge`). Do not put
+  "IBM", "CUDA-Q" or "cudaq" into a new package, module or project name; text-only
+  references in descriptions and docs are fine ([decision 0020](docs/decisions/0020-rename-to-qasm3-qpu-bridge.md)).
+  The target stays `ibm`.
 - **Upstream.** CUDA-Q contributions need a DCO sign-off (`Signed-off-by:`). It is Bruno's
   personal statement: only he adds it, with `git commit -s`. Candidates are in
   [docs/upstream.md](docs/upstream.md).

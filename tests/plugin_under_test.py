@@ -3,7 +3,7 @@
 
 """Which build of the 'ibm' plugin the run_*.py scripts test.
 
-The environment variable CUDAQ_IBM_PLUGIN chooses:
+The environment variable QASM3_QPU_BRIDGE_PLUGIN chooses:
 
 - not set: the local build in build/external/ibm, written by
   plugin/build_against_wheel.sh (or by the CUDA-Q source build);
@@ -22,15 +22,15 @@ LOCAL_BUILD = "build/external/ibm"
 
 def register(cudaq) -> None:
     """Make the target 'ibm' of the chosen build known to `cudaq`."""
-    where = os.environ.get("CUDAQ_IBM_PLUGIN", LOCAL_BUILD)
+    where = os.environ.get("QASM3_QPU_BRIDGE_PLUGIN", LOCAL_BUILD)
     installed = cudaq.has_target("ibm")
     if where == "installed":
         if not installed:
-            raise SystemExit("CUDAQ_IBM_PLUGIN=installed, but this cudaq has "
+            raise SystemExit("QASM3_QPU_BRIDGE_PLUGIN=installed, but this cudaq has "
                              "no target 'ibm'. pip install the wheel first.")
         return
     if installed:
         raise SystemExit("A pip-installed 'ibm' plugin is present. Set "
-                         "CUDAQ_IBM_PLUGIN=installed to test it, or "
-                         "pip uninstall cudaq-ibm to test the local build.")
+                         "QASM3_QPU_BRIDGE_PLUGIN=installed to test it, or "
+                         "pip uninstall qasm3-qpu-bridge to test the local build.")
     cudaq.register_backend_path(where)

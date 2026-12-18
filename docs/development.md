@@ -190,8 +190,8 @@ rehearsal needs the fake server's packages):
 
 ```bash
 podman exec cudaq-ibm-rc pip install -q fastapi uvicorn python-multipart
-podman exec -e CUDAQ_IBM_PLUGIN=installed cudaq-ibm-rc python -W ignore /repo/tests/run_ibm_hardware_gates.py --qubit-mark 0.90 --fake
-podman exec -e CUDAQ_IBM_PLUGIN=installed cudaq-ibm-rc python -W ignore /repo/tests/run_ibm_hardware_gates.py --qubit-mark 0.90 --yes-spend-qpu-time
+podman exec -e QASM3_QPU_BRIDGE_PLUGIN=installed cudaq-ibm-rc python -W ignore /repo/tests/run_ibm_hardware_gates.py --qubit-mark 0.90 --fake
+podman exec -e QASM3_QPU_BRIDGE_PLUGIN=installed cudaq-ibm-rc python -W ignore /repo/tests/run_ibm_hardware_gates.py --qubit-mark 0.90 --yes-spend-qpu-time
 ```
 
 The limits on real hardware ([architecture.md](architecture.md) §8 item 9): how wide a GHZ
@@ -202,7 +202,7 @@ rehearsal; every line it prints must show 100%, and the NaN angle must be refuse
 
 ```bash
 podman exec cudaq-ibm-rc pip install -q fastapi uvicorn python-multipart
-podman exec -e CUDAQ_IBM_PLUGIN=installed cudaq-ibm-rc python -W ignore /repo/tests/run_ibm_hardware_limits.py --fake
+podman exec -e QASM3_QPU_BRIDGE_PLUGIN=installed cudaq-ibm-rc python -W ignore /repo/tests/run_ibm_hardware_limits.py --fake
 ```
 
 Without Stim the rehearsal skips chains of more than 24 qubits and says so. Stim has no
@@ -212,7 +212,7 @@ and needs `g++` (`apt-get update && apt-get install -y g++` in the container) **
 time:
 
 ```bash
-podman exec -e CUDAQ_IBM_PLUGIN=installed cudaq-ibm-rc python -W ignore /repo/tests/run_ibm_hardware_limits.py --yes-spend-qpu-time
+podman exec -e QASM3_QPU_BRIDGE_PLUGIN=installed cudaq-ibm-rc python -W ignore /repo/tests/run_ibm_hardware_limits.py --yes-spend-qpu-time
 ```
 
 Run the two blocks one after the other, and the real run only when the rehearsal passed:
@@ -229,7 +229,7 @@ calibration data (the rehearsal cannot show that: it asks the fake server), then
 widths again as two real jobs:
 
 ```bash
-podman exec -e CUDAQ_IBM_PLUGIN=installed cudaq-ibm-rc python -W ignore /repo/tests/run_ibm_hardware_limits.py --parts width --widths 20 --trace --fake
+podman exec -e QASM3_QPU_BRIDGE_PLUGIN=installed cudaq-ibm-rc python -W ignore /repo/tests/run_ibm_hardware_limits.py --parts width --widths 20 --trace --fake
 ```
 
 ```bash
@@ -237,7 +237,7 @@ podman exec cudaq-ibm-rc python /repo/tests/hardware_trace.py ibm_fez
 ```
 
 ```bash
-podman exec -e CUDAQ_IBM_PLUGIN=installed cudaq-ibm-rc python -W ignore /repo/tests/run_ibm_hardware_limits.py --parts width --widths 20,40 --trace --yes-spend-qpu-time
+podman exec -e QASM3_QPU_BRIDGE_PLUGIN=installed cudaq-ibm-rc python -W ignore /repo/tests/run_ibm_hardware_limits.py --parts width --widths 20,40 --trace --yes-spend-qpu-time
 ```
 
 A real run writes one JSON file per width or depth job to `hardware-runs/` in the
@@ -307,7 +307,7 @@ Each line starts with the outcome: `same` (equal to CUDA-Q's simulator), `WRONG`
 (with the message the user sees), `CRASH` or `HANG`. Several probes are meant to end in
 `error` or `HANG`: compare a new report with
 `experiments/limits/report-2026-11-12.md`, do not expect all `same`. With the installed
-wheel: `CUDAQ_IBM_PLUGIN=installed`, as for the other scripts.
+wheel: `QASM3_QPU_BRIDGE_PLUGIN=installed`, as for the other scripts.
 
 Limits: the library runs on systems whose C library is at least as new as the build
 machine's, so a file built on Ubuntu 24.04 is not a release build. On aarch64 the script
@@ -316,20 +316,20 @@ runs in the workflow of §7 **[V]**; macOS is not tested **[U]**.
 ## 7. The wheel and a release
 
 The wheel is what a user installs: one file that `pip` puts next to pip `cudaq`. It holds
-the library of §6, the target file and a small Python package, `cudaq_ibm_plugin`, whose
+the library of §6, the target file and a small Python package, `qasm3_qpu_bridge`, whose
 only job is to tell CUDA-Q where the two are. `import cudaq` finds it through the entry
 point `cudaq.backends` **[V]** pip `cudaq` 0.16.0, `cudaq/__init__.py`.
 
 ```bash
-plugin/build_wheel.sh                      # writes dist/cudaq_ibm-<version>-py3-none-<platform>.whl
+plugin/build_wheel.sh                      # writes dist/qasm3_qpu_bridge-<version>-py3-none-<platform>.whl
 plugin/test_wheel.sh dist/*.whl 0.16.0     # fresh environment: install, then the tests of §6 with the installed plugin
 ```
 
 `test_wheel.sh` makes four checks: `cudaq.has_target("ibm")` right after `pip install`,
 the eight protocol cases, the 26 result kernels, and
-`python -m cudaq_ibm_plugin --install-nvqpp` (it links the package into
+`python -m qasm3_qpu_bridge --install-nvqpp` (it links the package into
 `~/.local/share/cudaq/plugins/ibm`, where the C++ compiler `nvq++` looks). The scripts in
-`tests/` use the installed plugin when `CUDAQ_IBM_PLUGIN=installed` is set, and refuse to
+`tests/` use the installed plugin when `QASM3_QPU_BRIDGE_PLUGIN=installed` is set, and refuse to
 run if a local build and an installed wheel could mix (`tests/plugin_under_test.py`).
 
 **Why the file name matters.** The end of the name says where the wheel may be installed:
@@ -384,7 +384,8 @@ files.
 ```bash
 cd cudaq-ibm-backend
 podman run -d --name cudaq-ibm-rc -v "$PWD":/repo:ro docker.io/library/python:3.12-slim sleep infinity
-podman exec cudaq-ibm-rc bash -c 'pip install -q cudaq "https://github.com/brunopacheco1/cudaq-ibm-backend/releases/download/v0.1.0rc1/cudaq_ibm-0.1.0rc1-py3-none-manylinux_2_28_$(uname -m).whl"'
+v=0.1.0   # the release to try
+podman exec cudaq-ibm-rc bash -c "pip install -q cudaq \"https://github.com/brunopacheco1/cudaq-ibm-backend/releases/download/v$v/qasm3_qpu_bridge-$v-py3-none-manylinux_2_28_\$(uname -m).whl\""
 podman exec cudaq-ibm-rc python -W ignore -c 'import cudaq; print(cudaq.has_target("ibm"))'       # True
 podman exec -w /tmp cudaq-ibm-rc python -W ignore /repo/examples/expectation_from_samples.py      # simulator, free
 # Real hardware, three jobs: this spends QPU time. The credentials come from .env.
@@ -392,7 +393,8 @@ podman exec -w /tmp cudaq-ibm-rc bash -c 'set -a; . /repo/.env; set +a; python -
 podman rm -f cudaq-ibm-rc
 ```
 
-This passed on 2026-11-11 with `v0.1.0rc1` **[V]**; the hardware result is in
+This passed on 2026-11-11 with `v0.1.0rc1` **[V]**, when the wheel was still called
+`cudaq-ibm` (file `cudaq_ibm-0.1.0rc1-...whl`; renamed by [decision 0020](decisions/0020-rename-to-qasm3-qpu-bridge.md)); the hardware result is in
 [architecture.md](architecture.md) §9.8.
 
 Not covered: macOS (open item, [decision 0014](decisions/0014-first-release-for-linux-x86-64-and-aarch64.md));

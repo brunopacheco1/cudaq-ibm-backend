@@ -8,13 +8,13 @@
 # This source code and the accompanying materials are made available under     #
 # the terms of the Apache License 2.0 which accompanies this distribution.     #
 # ============================================================================ #
-"""`python -m cudaq_ibm_plugin --install-nvqpp`
+"""`python -m qasm3_qpu_bridge --install-nvqpp`
 
 Links this package into the folder where the C++ compiler `nvq++` looks for
 plugins (`~/.local/share/cudaq/plugins/ibm`). Python users do not need it.
 """
 
-PACKAGE_NAME = "cudaq_ibm_plugin"
+PACKAGE_NAME = "qasm3_qpu_bridge"
 PLUGIN_NAME = "ibm"
 
 
