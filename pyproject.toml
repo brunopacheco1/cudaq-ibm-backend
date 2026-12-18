@@ -8,9 +8,9 @@ version = "0.1.0.dev0"
 description = "Run CUDA-Q kernels on IBM Quantum hardware (learning prototype)."
 readme = "README.md"
 license = "Apache-2.0"
-requires-python = ">=3.11,<3.15"  # CUDA-Q 0.16 ships wheels for 3.11-3.14 only
+requires-python = ">=3.11,<3.15"  # CUDA-Q 0.17 ships wheels for 3.11-3.14 only
 dependencies = [
-    "cudaq>=0.16,<0.17",
+    "cudaq>=0.17,<0.18",
     "qiskit>=2.0,<3",
     "python-dotenv>=1.0",
     "requests>=2.31",

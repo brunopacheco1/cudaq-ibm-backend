@@ -40,7 +40,7 @@ The C++ plugin builds in two ways ([docs/development.md](docs/development.md)):
 
 ```bash
 # Against the pip wheel: any Linux with g++, about a minute, also in CI (job `plugin`).
-pip install cudaq==0.16.0 fastapi uvicorn python-multipart
+pip install cudaq==0.17.0 fastapi uvicorn python-multipart
 plugin/build_against_wheel.sh                 # writes build/external/ibm
 python3 tests/fake_ibm_server.py 62455 &      # fake IBM, never the real one
 python3 tests/run_fake_ibm.py                 # eight OK lines (protocol, fixed samples)
@@ -49,7 +49,7 @@ python3 tests/run_fake_ibm_errors.py          # 15 OK lines (input checks, error
 
 # The wheel: build it, then test it as installed (fresh environment, same two scripts).
 plugin/build_wheel.sh                         # writes dist/qasm3_qpu_bridge-<version>-py3-none-<platform>.whl
-plugin/test_wheel.sh dist/*.whl 0.16.0        # ends with "RESULT: the wheel ... passes all four checks."
+plugin/test_wheel.sh dist/*.whl 0.17.0        # ends with "RESULT: the wheel ... passes all four checks."
 ```
 
 The other way is inside a CUDA-Q 0.16 source build in NVIDIA's Linux dev container. Only
@@ -69,7 +69,7 @@ When you add a rewrite rule (after Bruno has derived it), add a case to `kRuleCa
   ourselves must verify TLS. CUDA-Q's libcurl has no default CA store, so name a bundle
   ([docs/architecture.md](docs/architecture.md) §2.3).
 - **Facts.** Tag claims in docs **[V]** verified (with source) or **[U]** unverified. Check
-  CUDA-Q behaviour against the `0.16.0` tag source, not memory.
+  CUDA-Q behaviour against the `0.17.0` tag source, not memory.
 - **Docs.** Follow the conventions in [docs/README.md](docs/README.md). Update
   `docs/architecture.md` in the same change as the code it describes. Its section numbers are
   cited by code comments (`§3.1` etc.); keep them stable.

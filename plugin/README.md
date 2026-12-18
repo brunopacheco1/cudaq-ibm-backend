@@ -93,7 +93,7 @@ repository root). To build and test it: [../docs/development.md](../docs/develop
 
 ```sh
 plugin/build_wheel.sh                    # writes dist/qasm3_qpu_bridge-<version>-py3-none-<platform>.whl
-plugin/test_wheel.sh dist/*.whl 0.16.0   # install in a fresh environment and run the tests
+plugin/test_wheel.sh dist/*.whl 0.17.0   # install in a fresh environment and run the tests
 ```
 
 `python3 -m qasm3_qpu_bridge --install-nvqpp` links the installed package into the folder

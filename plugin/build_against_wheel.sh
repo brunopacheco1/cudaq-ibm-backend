@@ -47,17 +47,20 @@ found = re.search(r"Version (\S+) \((\S+) ([0-9a-f]{40})\)", cudaq.__version__)
 if not found:
     raise SystemExit("cannot read version and commit from: " + cudaq.__version__)
 root = os.path.dirname(os.path.dirname(os.path.abspath(cudaq.__file__)))
-common = os.path.join(root, "lib", "libcudaq-common.so")
+# CUDA-Q 0.17 keeps its core libraries in the cudaq-core package (0.16 had
+# them in <root>/lib).
+libdir = os.path.join(root, "cudaq_core", "cudaq", "core", "lib")
+common = os.path.join(libdir, "libcudaq-common.so")
 with open(common, "rb") as binary:
     curl = re.search(rb"libcurl/(\d+)\.(\d+)\.(\d+)", binary.read())
 if not curl:
     raise SystemExit("no libcurl version found in " + common)
-print(found.group(1), found.group(2), found.group(3), root,
+print(found.group(1), found.group(2), found.group(3), libdir,
       "curl-" + "_".join(part.decode() for part in curl.groups()))
 EOF
 )" || { echo "error: could not import cudaq with $python" >&2; exit 1; }
-read -r version repo commit wheel curl_tag <<<"$info"
-echo "cudaq $version (commit ${commit:0:7}) in $wheel, libcurl headers $curl_tag"
+read -r version repo commit libdir curl_tag <<<"$info"
+echo "cudaq $version (commit ${commit:0:7}), libraries in $libdir, libcurl headers $curl_tag"
 
 # 2. Headers of exactly that commit (kept in the cache between builds).
 src="$cache/cuda-quantum-$commit"
@@ -90,7 +93,7 @@ mkdir -p "$out/lib" "$out/targets"
   -I "$src/tpls/json/single_include" -I "$src/tpls/json/single_include_fwd" \
   -I "$curl_src/include" \
   "$here/IBMServerHelper.cpp" \
-  -L "$wheel/lib" -lcudaq-common -lcudaq-logger \
+  -L "$libdir" -lcudaq-common -lcudaq-logger \
   -o "$out/lib/libcudaq-serverhelper-ibm.so"
 
 # 4. The target file, as CMake's configure_file would write it.

@@ -27,7 +27,7 @@ Credentials come from two environment variables, never from code:
 `IBM_QUANTUM_API_KEY` (an IBM Cloud API key) and `IBM_QUANTUM_CRN` (the CRN of your
 IBM Quantum instance).
 
-Supported: `cudaq.sample` on Linux (x86_64 and aarch64), `cudaq` 0.16. Not supported yet:
+Supported: `cudaq.sample` on Linux (x86_64 and aarch64), `cudaq` 0.17 (version 0.1.0 of this package: `cudaq` 0.16). Not supported yet:
 `cudaq.observe`, `emulate=True`, macOS. Documentation, limits and source:
 https://github.com/brunopacheco1/qasm3-qpu-bridge
 

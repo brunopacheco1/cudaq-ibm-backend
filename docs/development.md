@@ -281,7 +281,7 @@ repository root:
 
 ```bash
 python3 -m venv .venv-plugin && source .venv-plugin/bin/activate
-pip install cudaq==0.16.0 fastapi uvicorn python-multipart
+pip install cudaq==0.17.0 fastapi uvicorn python-multipart
 plugin/build_against_wheel.sh              # writes build/external/ibm
 python3 tests/fake_ibm_server.py 62455 &   # the fake IBM server
 python3 tests/run_fake_ibm.py              # eight OK lines, as in §4
@@ -318,11 +318,11 @@ runs in the workflow of §7 **[V]**; macOS is not tested **[U]**.
 The wheel is what a user installs: one file that `pip` puts next to pip `cudaq`. It holds
 the library of §6, the target file and a small Python package, `qasm3_qpu_bridge`, whose
 only job is to tell CUDA-Q where the two are. `import cudaq` finds it through the entry
-point `cudaq.backends` **[V]** pip `cudaq` 0.16.0, `cudaq/__init__.py`.
+point `cudaq.backends` **[V]** pip `cudaq` 0.16.0 and 0.17.0, `cudaq/__init__.py`.
 
 ```bash
 plugin/build_wheel.sh                      # writes dist/qasm3_qpu_bridge-<version>-py3-none-<platform>.whl
-plugin/test_wheel.sh dist/*.whl 0.16.0     # fresh environment: install, then the tests of §6 with the installed plugin
+plugin/test_wheel.sh dist/*.whl 0.17.0     # fresh environment: install, then the tests of §6 with the installed plugin
 ```
 
 `test_wheel.sh` makes four checks: `cudaq.has_target("ibm")` right after `pip install`,
@@ -353,8 +353,8 @@ on version tags:
 
 | Job | What it does |
 |---|---|
-| `build` (x86_64, aarch64) | `build_wheel.sh` inside the manylinux image, against `cudaq` 0.16.0, the oldest release the wheel supports |
-| `test` (2 machines x 2 systems) | `test_wheel.sh` with that wheel: on the oldest system it claims (the manylinux image, Python 3.11, `cudaq` 0.16.0) and on a current one (Ubuntu 24.04, Python 3.14, `cudaq` 0.16.0.post1) |
+| `build` (x86_64, aarch64) | `build_wheel.sh` inside the manylinux image, against `cudaq` 0.17.0, the release the wheel supports |
+| `test` (2 machines x 2 systems) | `test_wheel.sh` with that wheel: on the oldest system it claims (the manylinux image, Python 3.11, `cudaq` 0.17.0) and on a current one (Ubuntu 24.04, Python 3.14, `cudaq` 0.17.0) |
 | `release` (tags only) | Checks that the tag is `v` + the version in the wheels, then creates a GitHub Release with the two wheels |
 
 First green run, 2026-11-11 **[V]**

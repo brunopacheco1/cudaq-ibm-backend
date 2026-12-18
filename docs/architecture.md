@@ -51,8 +51,11 @@ dev container ([development.md](development.md)).
 **[V]** `runtime/common/Executor.cpp`, `runtime/common/Future.cpp`:
 
 1. `initialize(config)`: once per `set_target`, and **again** inside `Future::get()`.
-2. `getPipelineSubstitutions()`: at every compile, and twice per `sample` **[V]**
-   `launch.h:83-86`, `RemoteRESTQPU.cpp:33`. It fills the `%PLACEHOLDER%`s of the YAML
+2. `getPipelineSubstitutions()`: once per `set_target` since CUDA-Q 0.17, when the
+   platform computes the compile target **[V]** `quantum_platform.cpp` (`addQPU`) at
+   0.17.0; up to 0.16 at every compile, and twice per `sample` **[V]**
+   `launch.h:83-86`, `RemoteRESTQPU.cpp:33` at 0.16.0
+   ([decision 0022](decisions/0022-move-to-cudaq-0-17.md)). It fills the `%PLACEHOLDER%`s of the YAML
    pipeline **[V]** `BaseRemoteRESTQPU.h:225-229`. Ours returns the device file (§9.4).
    Then CUDA-Q compiles the kernel.
 3. `createJob(codes)` returns `{postUrl, headers, [jobBody...]}`.
@@ -199,7 +202,7 @@ Content-Type:  application/json
 |---|---|
 | `initialize` | Reads `backend` (default `ibm_fez`), `url`, `iam_url`. Reads `IBM_QUANTUM_API_KEY` and `IBM_QUANTUM_CRN` from the environment and throws if missing ([decision 0003](decisions/0003-credentials-from-environment.md)). Calls `parseConfigForCommonParams`, sets shots. |
 | `getHeaders` | The 4 headers of §3.2. The token comes from a private `accessToken()` that caches it and refreshes it 60 s before expiry. |
-| `getPipelineSubstitutions` | Returns `{"%QPU_ARCH%": device file}` for `qubit-mapping`. Fetches §3.6 and §3.7 (kept 60 s, because CUDA-Q asks twice per `sample`), builds the chip (`ChipData.h`), numbers it (§9.4) and writes the device file to a fresh private temp file. With the `mapping_file` target argument it uses that file instead and fetches nothing. Throws when `/properties` cannot be read ([decision 0011](decisions/0011-stop-when-properties-cannot-be-read.md)). Logs the usable qubits, the root and the forecast at INFO. |
+| `getPipelineSubstitutions` | Returns `{"%QPU_ARCH%": device file}` for `qubit-mapping`. Fetches §3.6 and §3.7 (kept 60 s, because CUDA-Q 0.16 asked twice per `sample`; since 0.17 it asks once per `set_target`), builds the chip (`ChipData.h`), numbers it (§9.4) and writes the device file to a fresh private temp file. With the `mapping_file` target argument it uses that file instead and fetches nothing. Throws when `/properties` cannot be read ([decision 0011](decisions/0011-stop-when-properties-cannot-be-read.md)). Logs the usable qubits, the root and the forecast at INFO. |
 | `createJob` | For each kernel: logs the OpenQASM 2 it received, finds an IBM qubit for every label (§9.3), converts with `qasm2ToIsaQasm3` (§6), logs the label -> qubit map and the ISA circuit at INFO, builds the body of §3.3. |
 | `extractJobId` | `postResponse["id"]`; throws if missing. |
 | `constructGetJobPath` | `{base}/jobs/{id}` (both overloads). |
@@ -222,7 +225,7 @@ Content-Type:  application/json
 | `tests/test_target_yml.py` | Compiles kernels with the pipeline of `ibm.yml.in` using pip `cudaq` and checks which gates come out (§9.7). In CI | Done |
 | `plugin/CMakeLists.txt` | Builds the library and the target file inside a CUDA-Q source build, as an external project | From `mock_rest` |
 | `plugin/build_against_wheel.sh` | Builds the same two files against pip `cudaq`, without a source build ([development.md](development.md) §6). CI and the wheel use it | Done (M4) |
-| `plugin/build_wheel.sh`, `plugin/packaging/*` | The wheel `qasm3-qpu-bridge` (until 0.1.0: `cudaq-ibm`, [decision 0020](decisions/0020-rename-to-qasm3-qpu-bridge.md)): Python package `qasm3_qpu_bridge` with a `cudaq.backends` entry point around the library; `wheel_platform.py` chooses the platform tag ([development.md](development.md) §7) | Done (M4) |
+| `plugin/build_wheel.sh`, `plugin/packaging/*` | The wheel `qasm3-qpu-bridge` (until 0.1.0: `cudaq-ibm`, [decision 0020](decisions/0020-rename-to-qasm3-qpu-bridge.md)): Python package `qasm3_qpu_bridge` with a `cudaq.backends` entry point around the library and the guard that refuses `cudaq.observe` ([decision 0022](decisions/0022-move-to-cudaq-0-17.md)); `wheel_platform.py` chooses the platform tag ([development.md](development.md) §7) | Done (M4) |
 | `plugin/test_wheel.sh`, `tests/plugin_under_test.py` | Installs a wheel next to pip `cudaq` in a fresh environment and runs the fake-server scripts with the installed plugin. In CI (`wheels.yml`) | Done (M4) |
 | `tests/fake_ibm_server.py`, `tests/test_fake_server.py`, `tests/run_fake_ibm.py` | Fake IBM with the `ibm_fez` wiring, its own tests (CI), and end-to-end runs through the built plugin (§7) | Done (M3) |
 | `tests/isa_simulator.py`, `tests/test_isa_simulator.py` | Statevector simulator for native-gate circuits (`rz`, `sx`, `x`, `cz`, measurements at the end), no noise; the fake server answers jobs with it. The quantum functions are Bruno's. Its tests compare it with Qiskit (CI) | Done (M4) |
@@ -437,12 +440,15 @@ How to run them: [development.md](development.md) §4.
      test **[V]** decision 0018. Before M4 it failed inside CUDA-Q with "Multiple qalloc
      statements found" (`combine-measurements` runs late in emulation **[V]**
      `Compiler.cpp:307-319`), after logging in to IBM.
-   - `cudaq.observe`: `getPipelineSubstitutions` throws. It is the first plugin code CUDA-Q
-     calls for a launch, before it compiles the kernel, and `cudaq::getExecutionContext()`
-     (`common/ExecutionContext.h`, exported by `libcudaq-common.so`) tells it the call is
-     an `observe` **[V]** built plugin, 2026-11-10: a 2-qubit kernel, a kernel with an idle
-     qubit and the 5-qubit star that used to crash Python (decision 0019) all get the error,
-     no job is sent, and `sample` works afterwards. Expectation values can be computed
+   - `cudaq.observe`: since CUDA-Q 0.17 the Python package refuses it
+     (`plugin/packaging/qasm3_qpu_bridge/observe_guard.py`, [decision
+     0022](decisions/0022-move-to-cudaq-0-17.md)): `cudaq.observe` and
+     `cudaq.observe_async` raise the error when the current target is `ibm`, before CUDA-Q
+     compiles anything; other targets are untouched **[V]** 2026-12-18, `cudaq` 0.17.0:
+     `tests/run_fake_ibm.py` (the 5-qubit star that crashes Python without it) and
+     `tests/test_observe_guard.py`. Up to 0.16 `getPipelineSubstitutions` refused it, using
+     `cudaq::getExecutionContext()`; in 0.17 that method runs only at `set_target`. C++
+     programs built with `nvq++` are not covered **[U]**. Expectation values can be computed
      from `sample` counts: `examples/expectation_from_samples.py` shows how (`h` before
      `mz` for X, `sdg` then `h` for Y, then the average of the parity) **[V]** 2026-11-11:
      its 38 tests agree with `cudaq.observe` on `qpp-cpu`, and through the built plugin

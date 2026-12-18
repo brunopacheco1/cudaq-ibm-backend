@@ -19,7 +19,6 @@
 #include "Layout.h"
 #include "Qasm2ToIsa.h"
 #include "ResultBits.h"
-#include "common/ExecutionContext.h"
 #include "common/RestClient.h"
 #include "common/ServerHelper.h"
 #include "nlohmann/json.hpp"
@@ -332,23 +331,16 @@ public:
 
   const std::string name() const override { return "ibm"; }
 
-  // M3. Called by CUDA-Q at every compile (decision 0009, D3): fetch the
-  // chip (kept 60 s, see `chip` above), number it best-first from the
+  // M3. Called by CUDA-Q once per set_target since CUDA-Q 0.17 (at every
+  // compile up to 0.16; decisions 0009 D3 and 0022): fetch the chip
+  // (kept 60 s, see `chip` above), number it best-first from the
   // root with the best 10-qubit patch (decision 0012), and hand CUDA-Q the
   // device file for `qubit-mapping{device=file(%QPU_ARCH%)}`.
   std::map<std::string, std::string>
   getPipelineSubstitutions(const std::filesystem::path &) override {
-    // This is the first of our code CUDA-Q calls when a kernel is launched,
-    // before it compiles the kernel. cudaq.observe is refused here: CUDA-Q
-    // would otherwise fail later in its own compiler with an error about
-    // "qalloc", or crash Python (docs/decisions/0019).
-    if (const auto *context = cudaq::getExecutionContext();
-        context != nullptr && context->name == "observe")
-      throw std::runtime_error(
-          "IBM: cudaq.observe is not supported on the 'ibm' target yet. "
-          "Use cudaq.sample: rotate the qubits into the measurement basis "
-          "of each term of the observable, and compute the expectation "
-          "value from the counts.");
+    // Since CUDA-Q 0.17 this runs once, at set_target, not at every launch
+    // (docs/decisions/0022). So cudaq.observe can no longer be refused here;
+    // the Python package does it (qasm3_qpu_bridge/observe_guard.py).
     std::string path;
     if (auto it = backendConfig.find("mapping_file");
         it != backendConfig.end() && !it->second.empty()) {

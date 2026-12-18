@@ -15,7 +15,9 @@ The two ways must not mix: with the wheel installed and a local build
 registered on top, nobody could say which of the two a test ran.
 """
 
+import importlib.util
 import os
+from pathlib import Path
 
 LOCAL_BUILD = "build/external/ibm"
 
@@ -34,3 +36,12 @@ def register(cudaq) -> None:
                          "QASM3_QPU_BRIDGE_PLUGIN=installed to test it, or "
                          "pip uninstall qasm3-qpu-bridge to test the local build.")
     cudaq.register_backend_path(where)
+    # What the installed package's register() also does: refuse cudaq.observe
+    # on 'ibm' (docs/decisions/0022). Loaded from the source file, so that the
+    # local build is tested with the same guard the wheel ships.
+    guard_file = (Path(__file__).resolve().parent.parent / "plugin" / "packaging"
+                  / "qasm3_qpu_bridge" / "observe_guard.py")
+    spec = importlib.util.spec_from_file_location("observe_guard", guard_file)
+    guard = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(guard)
+    guard.install(cudaq)

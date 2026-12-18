@@ -43,6 +43,9 @@ lasting cases are in `tests/run_fake_ibm.py` and `tests/run_fake_ibm_results.py`
   simulator in the tests.
 - A user needs one job per measurement basis and writes the basis change by hand.
 
+Update 2026-12-18: on CUDA-Q 0.17 the check above never runs, so the Python package refuses
+`observe` instead ([decision 0022](0022-move-to-cudaq-0-17.md)).
+
 ## Revisit when
 
 NVIDIA answers #5882, or CUDA-Q's announced change to `sample` and `observe` is released
