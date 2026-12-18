@@ -23,8 +23,9 @@ Three kinds of kernels:
   Some have qubits that no gate touches: each must still give its bit.
 - GHZ states: only 00...0 and 11...1 may come out, about half each.
 - the gate-rule kernel of tests/gate_rule_kernel.py: ten qubits of rx, ry, z,
-  y and u3 with one certain answer. The same kernel runs on real hardware
-  (tests/run_ibm_hardware_gates.py).
+  y and u3 with one certain answer, and the `my` kernel of
+  tests/my_kernel.py (rules for s and sdg). The same kernels run on real
+  hardware (tests/run_ibm_hardware_gates.py).
 - kernels with rotations: the two outcome distributions must be close.
 
 Run from the repository root, after plugin/build_against_wheel.sh:
@@ -44,6 +45,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
 import gate_rule_kernel  # noqa: E402
+import my_kernel  # noqa: E402
 import plugin_under_test  # noqa: E402
 from run_token_expiry import start_server, stop_server  # noqa: E402
 
@@ -70,7 +72,8 @@ os.environ["IBM_QUANTUM_CRN"] = "test-crn"
 # kernel and, for x/cx circuits, feeds the bit-logic calculation.
 # ops: ("x", q), ("cx", control, target), ("h", q), ("rx", angle, q), ...
 # measure: None = mz on all qubits; a list = mz on these qubits in this
-# order; "none" = no mz in the kernel at all (CUDA-Q then measures all).
+# order; "none" = no mz in the kernel at all (CUDA-Q then measures all);
+# "my" = my on all qubits (measure along Y).
 
 
 def build(cudaq, n: int, ops: list[tuple], measure):
@@ -89,6 +92,8 @@ def build(cudaq, n: int, ops: list[tuple], measure):
             raise ValueError(f"unknown gate in a test kernel: {name}")
     if measure is None:
         kernel.mz(q)
+    elif measure == "my":
+        kernel.my(q)
     elif measure != "none":
         for k in measure:
             kernel.mz(q[k])
@@ -212,8 +217,13 @@ def main() -> int:
     exact = exact_cases() + IDLE_CASES
     ghz_cases = [(f"GHZ-{n}", n, ghz(n), None) for n in GHZ_SIZES]
     certain = [("gate rules, one certain answer (10 qubits)",
-                len(gate_rule_kernel.CASES), gate_rule_kernel.ops(), None)]
-    everything = exact + certain + ghz_cases + DISTRIBUTION_CASES
+                len(gate_rule_kernel.CASES), gate_rule_kernel.ops(), None,
+                gate_rule_kernel.EXPECTED),
+               ("my and the s/sdg rules, one certain answer (4 qubits)",
+                len(my_kernel.CASES), my_kernel.ops(), "my",
+                my_kernel.EXPECTED)]
+    everything = exact + [c[:4] for c in certain] + ghz_cases + \
+        DISTRIBUTION_CASES
     kernels = {name: build(cudaq, n, ops, measure)
                for name, n, ops, measure in everything}
 
@@ -253,13 +263,17 @@ def main() -> int:
                   f"bit logic says {want}, CUDA-Q's simulator "
                   f"{reference[name]}, the plugin {got}")
 
-        name = "gate rules, one certain answer (10 qubits)"
-        want = gate_rule_kernel.EXPECTED
-        got = as_dict(cudaq.sample(kernels[name], shots_count=SHOTS_EXACT))
-        ok = got == {want: SHOTS_EXACT} == reference[name]
-        check(name, ok, f"{want} in every shot" if ok else
-              f"expected {want}, CUDA-Q's simulator {reference[name]}, "
-              f"the plugin {got}")
+        for name, _, _, _, want in certain:
+            try:
+                got = as_dict(cudaq.sample(kernels[name],
+                                           shots_count=SHOTS_EXACT))
+            except RuntimeError as e:
+                check(name, False, f"the plugin refused it: {e}")
+                continue
+            ok = got == {want: SHOTS_EXACT} == reference[name]
+            check(name, ok, f"{want} in every shot" if ok else
+                  f"expected {want}, CUDA-Q's simulator {reference[name]}, "
+                  f"the plugin {got}")
 
         for name, n, _, _ in ghz_cases:
             got = as_dict(cudaq.sample(kernels[name], shots_count=SHOTS))

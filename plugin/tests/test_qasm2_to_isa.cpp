@@ -121,6 +121,14 @@ static bool textbookGate(const std::string &name, const std::vector<double> &p,
     g = zM();
   else if (name == "rz")
     g = rzM(p.at(0));
+  else if (name == "s")
+    g = {{1, 0}, {0, I1}};
+  else if (name == "sdg")
+    g = {{1, 0}, {0, -I1}};
+  else if (name == "t")
+    g = {{1, 0}, {0, std::exp(I1 * PI / 4.0)}};
+  else if (name == "tdg")
+    g = {{1, 0}, {0, std::exp(-I1 * PI / 4.0)}};
   else if (name == "rx")
     g = {{std::cos(p.at(0) / 2), -I1 * std::sin(p.at(0) / 2)},
          {-I1 * std::sin(p.at(0) / 2), std::cos(p.at(0) / 2)}};
@@ -234,7 +242,14 @@ static std::string wrap(int n, const std::string &body) {
 static void proveEquivalent(const std::string &label, int n,
                             const std::string &body) {
   std::string q2 = wrap(n, body);
-  auto isa = cudaq::ibm::qasm2ToIsaQasm3(q2);
+  cudaq::ibm::IsaCircuit isa;
+  try {
+    isa = cudaq::ibm::qasm2ToIsaQasm3(q2);
+  } catch (const std::runtime_error &e) {
+    // Report and go on, so one missing rule does not hide the others.
+    CHECK(false, label + ": converter threw: " + e.what());
+    return;
+  }
   bool onlyNative = false;
   Mat out = unitaryOfIsa(isa.qasm3, n, onlyNative);
   CHECK(onlyNative, label + ": output uses only rz, sx, x, cz");
@@ -262,6 +277,20 @@ static const std::vector<std::tuple<std::string, int, std::string>> kRuleCases =
         {"u3(pi,0,pi)", 1,
          "u3(3.141592653589793e+00,0,3.141592653589793e+00) var0[0];\n"},
         {"ry on qubit 1 of 2", 2, "ry(1.9e+00) var0[1];\n"},
+        // CUDA-Q's printer writes the adjoint of s and t as sdg and tdg; `my`
+        // sends sdg (architecture.md §6).
+        {"s", 1, "s var0[0];\n"},
+        {"sdg", 1, "sdg var0[0];\n"},
+        {"t", 1, "t var0[0];\n"},
+        {"tdg", 1, "tdg var0[0];\n"},
+        {"sdg on qubit 1 of 2", 2, "sdg var0[1];\n"},
+        // s and sdg undo each other; t twice is s. Catches a rule that is
+        // right alone but has the wrong sign or size.
+        {"s then sdg after h", 1, "h var0[0];\ns var0[0];\nsdg var0[0];\n"},
+        {"t t then sdg after h", 1,
+         "h var0[0];\nt var0[0];\nt var0[0];\nsdg var0[0];\nh var0[0];\n"},
+        {"my as CUDA-Q prints it (sdg, h)", 1,
+         "h var0[0];\nsdg var0[0];\nh var0[0];\n"},
         {"cx 0->1", 2, "cx var0[0], var0[1];\n"},
         {"cx 1->0", 2, "cx var0[1], var0[0];\n"},
 };

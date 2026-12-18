@@ -124,7 +124,7 @@ It runs eight cases and prints one `OK` line for each: a Bell pair; a kernel wit
 `cudaq.observe` and `emulate=True`, which must be refused with a clear error
 ([architecture.md](architecture.md) §8 item 7).
 These eight check the protocol with fixed samples. The results themselves are checked by a
-second script, which starts its own fake server and compares 26 kernels with CUDA-Q's
+second script, which starts its own fake server and compares 27 kernels with CUDA-Q's
 simulator ([architecture.md](architecture.md) §7):
 
 ```bash
@@ -285,7 +285,7 @@ pip install cudaq==0.17.0 fastapi uvicorn python-multipart
 plugin/build_against_wheel.sh              # writes build/external/ibm
 python3 tests/fake_ibm_server.py 62455 &   # the fake IBM server
 python3 tests/run_fake_ibm.py              # eight OK lines, as in §4
-python3 tests/run_fake_ibm_results.py      # 26 OK lines: results against CUDA-Q's simulator
+python3 tests/run_fake_ibm_results.py      # 27 OK lines: results against CUDA-Q's simulator
 python3 tests/run_fake_ibm_errors.py       # 15 OK lines: input checks, errors, results retry
 ```
 
@@ -326,7 +326,7 @@ plugin/test_wheel.sh dist/*.whl 0.17.0     # fresh environment: install, then th
 ```
 
 `test_wheel.sh` makes four checks: `cudaq.has_target("ibm")` right after `pip install`,
-the eight protocol cases, the 26 result kernels, and
+the eight protocol cases, the 27 result kernels, and
 `python -m qasm3_qpu_bridge --install-nvqpp` (it links the package into
 `~/.local/share/cudaq/plugins/ibm`, where the C++ compiler `nvq++` looks). The scripts in
 `tests/` use the installed plugin when `QASM3_QPU_BRIDGE_PLUGIN=installed` is set, and refuse to

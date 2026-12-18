@@ -7,12 +7,13 @@ The rules for rx, ry, z and y are proven in the unit test and checked against
 the simulating fake server. This run asks the last question: do IBM's real
 rz, sx and x gates behave like the ones in our simulator?
 
-It sends the kernel of tests/gate_rule_kernel.py: ten qubits, one certain
-answer. Each qubit must give its expected bit in at least --qubit-mark of
+It sends the kernel of tests/gate_rule_kernel.py (ten qubits), or with
+--kernel my the one of tests/my_kernel.py (four qubits, `my` and the rules
+for s and sdg). Each has one certain answer. Each qubit must give its expected bit in at least --qubit-mark of
 the shots. Set the mark BEFORE the run. A wrong rule leaves a qubit at about
 half of its shots or less (experiments/plant_rule_faults.py); readout noise
 costs a few percent. The share of shots with the whole string right is printed too, as
-information: with ten qubits it is about the product of the ten shares.
+information: it is about the product of the shares of the qubits.
 
 Run it only after tests/run_fake_ibm_results.py passes. From the repository
 root, with a local build (plugin/build_against_wheel.sh):
@@ -38,16 +39,21 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
 import gate_rule_kernel  # noqa: E402
+import my_kernel  # noqa: E402
 import plugin_under_test  # noqa: E402
 from run_ibm_hardware import load_env_file  # noqa: E402
 
 SHOTS = 1000
 FAKE_PORT = 62458
+KERNELS = {"gates": gate_rule_kernel, "my": my_kernel}
 
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--backend", default="ibm_fez")
+    parser.add_argument("--kernel", choices=sorted(KERNELS), default="gates",
+                        help="gates: tests/gate_rule_kernel.py (default); "
+                             "my: tests/my_kernel.py")
     parser.add_argument("--qubit-mark", type=float, required=True,
                         help="lowest accepted share of the expected bit, "
                              "for every qubit")
@@ -57,6 +63,7 @@ def main() -> int:
                         help="rehearsal against the fake IBM server: free, "
                              "never touches IBM")
     args = parser.parse_args()
+    kernel = KERNELS[args.kernel]
     if args.fake == args.yes_spend_qpu_time:
         print("Refusing to run: add --yes-spend-qpu-time to send a real job, "
               "or --fake for a free rehearsal (not both).")
@@ -86,30 +93,31 @@ def main() -> int:
     try:
         plugin_under_test.register(cudaq)
         cudaq.set_target("ibm", **target)
-        counts = dict(cudaq.sample(gate_rule_kernel.build(cudaq),
+        counts = dict(cudaq.sample(kernel.build(cudaq),
                                    shots_count=SHOTS).items())
     finally:
         if server:
             stop_server(*server)
-    print(f"Gate rules on {target['backend']}, {SHOTS} shots, "
-          f"expected {gate_rule_kernel.EXPECTED}")
-    shares = gate_rule_kernel.share_per_qubit(counts)
+    print(f"Kernel '{args.kernel}' on {target['backend']}, {SHOTS} shots, "
+          f"expected {kernel.EXPECTED}")
+    shares = kernel.share_per_qubit(counts)
     failed = 0
     for k, ((label, bit, _), share) in enumerate(
-            zip(gate_rule_kernel.CASES, shares)):
+            zip(kernel.CASES, shares)):
         ok = share >= args.qubit_mark
         failed += not ok
         print(f"{'PASS' if ok else 'FAIL'}: q{k} {label:25} expects {bit}: "
               f"{share:.1%} (mark {args.qubit_mark:.0%})")
-    whole = counts.get(gate_rule_kernel.EXPECTED, 0) / SHOTS
+    whole = counts.get(kernel.EXPECTED, 0) / SHOTS
     product = 1.0
     for share in shares:
         product *= share
     print(f"Whole string right: {whole:.1%} of the shots "
-          f"(product of the ten shares: {product:.1%})")
+          f"(product of the {len(shares)} shares: {product:.1%})")
     most = sorted(counts.items(), key=lambda item: -item[1])[:5]
     print("Most frequent:", ", ".join(f"{bits}:{n}" for bits, n in most))
-    print(f"RESULT: {'all ten qubits pass' if not failed else f'{failed} of ten qubits fail'}.")
+    n = len(shares)
+    print(f"RESULT: {f'all {n} qubits pass' if not failed else f'{failed} of {n} qubits fail'}.")
     return 1 if failed else 0
 
 
