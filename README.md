@@ -23,7 +23,7 @@ quantum ideas behind each step.
 ## Install
 
 You need Linux (x86_64 or aarch64, glibc 2.28 or newer) and Python 3.11 to 3.14: the same
-as pip `cudaq` 0.16. On a Mac, use a Linux container.
+as pip `cudaq` 0.17. On a Mac, use a Linux container.
 
 ```bash
 pip install qasm3-qpu-bridge      # also installs a matching cudaq
@@ -119,8 +119,10 @@ plugin can explain).
 - Noise grows with size: on `ibm_fez` (2026-11-12) a GHZ chain gave the right answer in
   93% of shots on 5 qubits, 45% to 64% on 20 and 10% to 17% on 40. Results move by many
   points within hours.
-- The plugin picks the qubits from IBM's calibration data at every compile. To see which
-  qubits a job used: `CUDAQ_LOG_LEVEL=info`.
+- The plugin picks the qubits from IBM's calibration data when you call
+  `cudaq.set_target("ibm", ...)`, and keeps that choice for the session. To route on newer
+  calibration, call `set_target` again. To see which qubits a job used:
+  `CUDAQ_LOG_LEVEL=info`.
 - The request for the results is tried again after a transient error (the job is paid
   for by then). A failure while CUDA-Q waits for the job ends `sample` with an error,
   though the job runs on: for long jobs use `sample_async` and keep `str(future)`.

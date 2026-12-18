@@ -29,7 +29,7 @@
 #       -e QASM3_QPU_BRIDGE_REQUIRE_PORTABLE=1 \
 #       quay.io/pypa/manylinux_2_28_x86_64 \
 #       bash -c 'git config --global --add safe.directory "*" &&
-#                $PYTHON -m pip install cudaq==0.16.0 && plugin/build_wheel.sh'
+#                $PYTHON -m pip install cudaq==0.17.0 && plugin/build_wheel.sh'
 # Built outside such an image the wheel still works, on this machine: it gets
 # the tag linux_<machine> in place of manylinux_2_28_<machine>.
 

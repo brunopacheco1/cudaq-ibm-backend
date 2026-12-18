@@ -17,8 +17,9 @@ config:
   gen-target-backend: true
   preprocessor-defines: ["-D CUDAQ_QUANTUM_DEVICE"]
   link-libs: ["-lcudaq-rest-qpu"]
-  # CUDA-Q 0.17 loads this library at run time only if the target names it
-  # here (on the Python path nothing links it). CUDA-Q 0.16 reads the key too, but only with the full file name.
+  # Since CUDA-Q 0.17 the runtime loads this library only if the target names
+  # it here: on the Python path nothing links it, and set_target then fails
+  # with "remote_rest is not a valid QPU name" (NVIDIA's iqm.yml does the same).
   plugin-libraries: ["libcudaq-rest-qpu.so"]
   # CUDA-Q decomposes every kernel into a small textbook gate set, routes it
   # on the chip's wiring (qubit-mapping; IBMServerHelper writes the device

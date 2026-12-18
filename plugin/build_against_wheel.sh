@@ -47,11 +47,9 @@ found = re.search(r"Version (\S+) \((\S+) ([0-9a-f]{40})\)", cudaq.__version__)
 if not found:
     raise SystemExit("cannot read version and commit from: " + cudaq.__version__)
 root = os.path.dirname(os.path.dirname(os.path.abspath(cudaq.__file__)))
-# CUDA-Q 0.16 keeps its core libraries in <root>/lib; 0.17 moved them to
-# the cudaq-core package, <root>/cudaq_core/cudaq/core/lib.
-libdir = next(d for d in (os.path.join(root, "cudaq_core", "cudaq", "core", "lib"),
-                          os.path.join(root, "lib"))
-              if os.path.isfile(os.path.join(d, "libcudaq-common.so")))
+# CUDA-Q 0.17 keeps its core libraries in the cudaq-core package (0.16 had
+# them in <root>/lib).
+libdir = os.path.join(root, "cudaq_core", "cudaq", "core", "lib")
 common = os.path.join(libdir, "libcudaq-common.so")
 with open(common, "rb") as binary:
     curl = re.search(rb"libcurl/(\d+)\.(\d+)\.(\d+)", binary.read())

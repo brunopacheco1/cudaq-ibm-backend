@@ -29,7 +29,7 @@ concurrency:
 env:
   # The wheel is built against the oldest cudaq release it supports and
   # tested against every one (plugin/packaging/pyproject.toml, dependencies).
-  CUDAQ_BUILD_VERSION: "0.16.0"
+  CUDAQ_BUILD_VERSION: "0.17.0"
 
 jobs:
   build:
@@ -84,11 +84,11 @@ jobs:
           # oldest: glibc 2.28 (the manylinux_2_28 image itself), the oldest
           # Python and the oldest cudaq the wheel supports.
           - system: oldest
-            cudaq: "0.16.0"
+            cudaq: "0.17.0"
           # current: the runner's Ubuntu, the newest Python and the newest
           # cudaq the wheel supports.
           - system: current
-            cudaq: "0.16.0.post1"
+            cudaq: "0.17.0"
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4

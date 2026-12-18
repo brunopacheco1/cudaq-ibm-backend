@@ -153,7 +153,7 @@ else:
     raise AssertionError("a job was sent although /properties failed")
 
 # M4: cudaq.observe is refused with a clear sentence, before CUDA-Q compiles
-# the kernel (docs/decisions/0019). Without that, this 5-qubit star crashed
+# the kernel (docs/decisions/0019, 0022). Without that, this 5-qubit star crashed
 # Python inside CUDA-Q (F6). No job is sent, and sample still works after.
 cudaq.set_target("ibm",
                  backend="ibm_fixed_samples",
@@ -170,6 +170,12 @@ except Exception as e:  # noqa: BLE001
     assert "cudaq.observe is not supported on the 'ibm' target" in str(e), e
 else:
     raise AssertionError("cudaq.observe did not fail on the ibm target")
+try:
+    cudaq.observe_async(kernel, cudaq.spin.z(0) * cudaq.spin.z(1))
+except Exception as e:  # noqa: BLE001
+    assert "cudaq.observe is not supported on the 'ibm' target" in str(e), e
+else:
+    raise AssertionError("cudaq.observe_async did not fail on the ibm target")
 kernel.mz(q)
 counts = cudaq.sample(kernel, shots_count=3)
 assert counts["10000"] == 2 and counts["01000"] == 1, counts

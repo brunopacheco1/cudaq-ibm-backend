@@ -16,9 +16,10 @@ license-files = ["LICENSE", "NOTICE"]
 requires-python = ">=3.11"
 # Text-only references, so that a search for "cudaq ibm" finds the package.
 keywords = ["CUDA-Q", "cudaq", "IBM Quantum", "IBM", "ibm_fez", "OpenQASM 3", "quantum computing", "QPU"]
-# One library file serves every cudaq release listed in the CI matrix
-# (.github/workflows/wheels.yml). Widen this only together with that list.
-dependencies = ["cudaq>=0.16.0,<0.17"]
+# The library is tied to one CUDA-Q minor release: built for 0.16 it crashes
+# on 0.17 (C++ ABI, checked 2026-12-18). Keep this range to the cudaq
+# releases tested in .github/workflows/wheels.yml.
+dependencies = ["cudaq>=0.17.0,<0.18"]
 
 [project.urls]
 Repository = "https://github.com/brunopacheco1/qasm3-qpu-bridge"

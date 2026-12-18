@@ -13,7 +13,8 @@
 Nobody imports this package by hand. `import cudaq` looks for entry points in
 the group `cudaq.backends` and calls `register` below, which tells CUDA-Q
 where this package's `targets/ibm.yml` and `lib/` are. After that
-`cudaq.set_target("ibm", ...)` works.
+`cudaq.set_target("ibm", ...)` works. It also makes `cudaq.observe` refuse the
+`ibm` target with a clear error (observe_guard.py, docs/decisions/0022).
 """
 
 from importlib.resources import files
@@ -22,7 +23,10 @@ from importlib.resources import files
 def register():
     import cudaq
 
+    from . import observe_guard
+
     cudaq.register_backend_path(str(files(__name__)))
+    observe_guard.install(cudaq)
 
 
 __all__ = ["register"]

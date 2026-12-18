@@ -63,7 +63,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        cudaq-version: ["0.16.0", "0.16.0.post1"]
+        cudaq-version: ["0.17.0"]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
