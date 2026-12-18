@@ -358,12 +358,12 @@ on version tags:
 | `release` (tags only) | Checks that the tag is `v` + the version in the wheels, then creates a GitHub Release with the two wheels |
 
 First green run, 2026-11-11 **[V]**
-[run 43100474789](https://github.com/brunopacheco1/cudaq-ibm-backend/actions/runs/43100474789):
+[run 43100474789](https://github.com/brunopacheco1/qasm3-qpu-bridge/actions/runs/43100474789):
 the image has GCC 14.2.1 and glibc 2.28, both wheels got the tag `manylinux_2_28`, and all
 four `test` jobs passed. First release, the same day **[V]**
-[run 43106367874](https://github.com/brunopacheco1/cudaq-ibm-backend/actions/runs/43106367874):
+[run 43106367874](https://github.com/brunopacheco1/qasm3-qpu-bridge/actions/runs/43106367874):
 the tag `v0.1.0rc1` built and tested both wheels again and the `release` job created the
-pre-release [v0.1.0rc1](https://github.com/brunopacheco1/cudaq-ibm-backend/releases/tag/v0.1.0rc1).
+pre-release [v0.1.0rc1](https://github.com/brunopacheco1/qasm3-qpu-bridge/releases/tag/v0.1.0rc1).
 
 **To make a release** (Bruno):
 
@@ -385,7 +385,7 @@ files.
 cd cudaq-ibm-backend
 podman run -d --name cudaq-ibm-rc -v "$PWD":/repo:ro docker.io/library/python:3.12-slim sleep infinity
 v=0.1.0   # the release to try
-podman exec cudaq-ibm-rc bash -c "pip install -q cudaq \"https://github.com/brunopacheco1/cudaq-ibm-backend/releases/download/v$v/qasm3_qpu_bridge-$v-py3-none-manylinux_2_28_\$(uname -m).whl\""
+podman exec cudaq-ibm-rc bash -c "pip install -q cudaq \"https://github.com/brunopacheco1/qasm3-qpu-bridge/releases/download/v$v/qasm3_qpu_bridge-$v-py3-none-manylinux_2_28_\$(uname -m).whl\""
 podman exec cudaq-ibm-rc python -W ignore -c 'import cudaq; print(cudaq.has_target("ibm"))'       # True
 podman exec -w /tmp cudaq-ibm-rc python -W ignore /repo/examples/expectation_from_samples.py      # simulator, free
 # Real hardware, three jobs: this spends QPU time. The credentials come from .env.

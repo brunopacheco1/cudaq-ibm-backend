@@ -48,7 +48,8 @@ Not renamed:
 - The Python prototype in `src/cudaq_ibm` (`cudaq-ibm-backend` in the root
   `pyproject.toml`). It is a reference and is never published.
 - The GitHub repository `cudaq-ibm-backend`. Only Bruno can rename it, in GitHub's
-  settings; GitHub then redirects the old links.
+  settings; GitHub then redirects the old links. (Bruno renamed it to `qasm3-qpu-bridge`
+  the same day, after this record was merged; links in the docs were updated.)
 
 ## Consequences
 

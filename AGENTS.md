@@ -5,7 +5,7 @@ Instructions for AI coding agents working in this repository. Humans: see
 
 ## What this is
 
-`qasm3-qpu-bridge` (this repository is still named `cudaq-ibm-backend`): an unofficial
+`qasm3-qpu-bridge` (until 2026-12-18 named `cudaq-ibm-backend`): an unofficial
 IBM Quantum backend for CUDA-Q, and a **learning project** for its owner,
 Bruno. Two parts:
 

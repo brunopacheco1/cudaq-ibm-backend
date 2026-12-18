@@ -21,7 +21,7 @@ keywords = ["CUDA-Q", "cudaq", "IBM Quantum", "IBM", "ibm_fez", "OpenQASM 3", "q
 dependencies = ["cudaq>=0.16.0,<0.17"]
 
 [project.urls]
-Repository = "https://github.com/brunopacheco1/cudaq-ibm-backend"
+Repository = "https://github.com/brunopacheco1/qasm3-qpu-bridge"
 
 [project.entry-points."cudaq.backends"]
 ibm = "qasm3_qpu_bridge:register"
