@@ -1023,3 +1023,26 @@ Run 3 gave 0.958 ± 0.005 with `v0.1.0rc1`: the same within the noise. What it s
 quality steps of 2026-11-12 (input checks, the results retry, the order of the shots) did
 not change what a good kernel sends or gets back. Limits as in run 3; the retry itself
 cannot be seen on a run where nothing fails.
+
+**Run 8, 2026-12-18, the first PyPI release `qasm3-qpu-bridge` 0.2.0.** Same check as runs
+3 and 7, now for CUDA-Q 0.17: `pip install qasm3-qpu-bridge==0.2.0` (aarch64 wheel from
+PyPI, which pulled pip `cudaq` 0.17) in a plain `python:3.12-slim` container, started by
+Bruno. On the simulator first (free): `cudaq.has_target("ibm")` True, fidelity 1.000. Then
+`examples/expectation_from_samples.py --target ibm` on `ibm_fez`, three jobs of 1000 shots;
+pass mark set before the run: fidelity of at least 0.85 **[V]**.
+
+| Term | Counts | Value |
+|---|---|---|
+| `<ZZ>` | `00`:486 `11`:490 `01`:8 `10`:16 | +0.952 ± 0.010 |
+| `<XX>` | `00`:508 `11`:475 `01`:11 `10`:6 | +0.966 ± 0.008 |
+| `<YY>` | `01`:503 `10`:450 `00`:22 `11`:25 | -0.906 ± 0.013 |
+| Fidelity with the ideal Bell pair | | **0.956 ± 0.005** |
+
+The same within the noise as runs 3 (0.958) and 7 (0.952): the rename and the port to
+CUDA-Q 0.17 did not change what a good kernel sends or gets back. A first attempt minutes
+before stopped at the third job: `HTTP GET Error - status code 0: Failed to connect to
+quantum.cloud.ibm.com:443 after 30 ms`, while CUDA-Q waited for the job. The first two
+terms had come back (+0.950, +0.968). A connection that fails that fast points to the
+network of the machine, not to IBM; CUDA-Q's wait loop does not try again (README limits,
+[NVIDIA/cuda-quantum#5886](https://github.com/NVIDIA/cuda-quantum/issues/5886)), so that
+job may have run and been paid for with its result lost **[U]**.
