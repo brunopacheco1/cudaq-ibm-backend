@@ -1,10 +1,13 @@
-# cudaq-ibm
+# qasm3-qpu-bridge
 
-Run [CUDA-Q](https://github.com/NVIDIA/cuda-quantum) kernels on IBM Quantum hardware.
+Unofficial [CUDA-Q](https://github.com/NVIDIA/cuda-quantum) backend for IBM Quantum
+hardware: run CUDA-Q kernels on IBM's quantum computers.
 This package adds the target `ibm` to a pip-installed `cudaq`.
 
 **Unofficial.** A learning project by Bruno Pacheco. It is not affiliated with, endorsed
 by or supported by IBM or NVIDIA. Early version: expect breaking changes.
+Releases up to 0.1.0 were called `cudaq-ibm`: uninstall that package before installing
+this one.
 
 ```python
 import cudaq

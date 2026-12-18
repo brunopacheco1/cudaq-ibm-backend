@@ -15,7 +15,7 @@
 #   2. the eight protocol cases (tests/run_fake_ibm.py);
 #   3. the result checks against CUDA-Q's simulator
 #      (tests/run_fake_ibm_results.py);
-#   4. `python -m cudaq_ibm_plugin --install-nvqpp` links the package into
+#   4. `python -m qasm3_qpu_bridge --install-nvqpp` links the package into
 #      the folder nvq++ reads.
 
 set -euo pipefail
@@ -50,7 +50,7 @@ print('  ', cudaq.__version__)"
 
 # From here on the scripts in tests/ use the installed plugin, not a local
 # build (tests/plugin_under_test.py).
-export CUDAQ_IBM_PLUGIN=installed
+export QASM3_QPU_BRIDGE_PLUGIN=installed
 
 echo "== 2. protocol cases"
 "$py" tests/fake_ibm_server.py "$port" > "$work/fake-server.log" 2>&1 &
@@ -65,7 +65,7 @@ echo "== 3. results against CUDA-Q's simulator"
 "$py" tests/run_fake_ibm_results.py
 
 echo "== 4. --install-nvqpp"
-CUDAQ_PLUGIN_ROOT="$work/nvqpp" "$py" -W ignore -m cudaq_ibm_plugin --install-nvqpp
+CUDAQ_PLUGIN_ROOT="$work/nvqpp" "$py" -W ignore -m qasm3_qpu_bridge --install-nvqpp
 test -f "$work/nvqpp/ibm/lib/libcudaq-serverhelper-ibm.so"
 test -f "$work/nvqpp/ibm/targets/ibm.yml"
 

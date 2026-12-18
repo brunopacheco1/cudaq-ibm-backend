@@ -20,7 +20,7 @@ How it works: [../docs/architecture.md](../docs/architecture.md).
 | `targets/ibm.yml.in` | The target: compiler pipeline and target arguments. |
 | `CMakeLists.txt` | Builds the plugin as a CUDA-Q external project. |
 | `build_against_wheel.sh` | Builds the plugin against the pip `cudaq` wheel, without a CUDA-Q source build. CI uses it. |
-| `build_wheel.sh`, `test_wheel.sh`, `packaging/` | The wheel: Python package `cudaq_ibm_plugin` with a `cudaq.backends` entry point, built around the library and tested as installed ([../docs/development.md](../docs/development.md) §7). |
+| `build_wheel.sh`, `test_wheel.sh`, `packaging/` | The wheel: Python package `qasm3_qpu_bridge` with a `cudaq.backends` entry point, built around the library and tested as installed ([../docs/development.md](../docs/development.md) §7). |
 | `tests/test_qasm2_to_isa.cpp`, `tests/test_layout.cpp`, `tests/test_chip_data.cpp`, `tests/test_result_bits.cpp` | Unit tests for the four headers. Plain `g++`, no CUDA-Q needed (run `test_layout` from the repo root; `test_chip_data` needs nlohmann/json). |
 
 ## Build
@@ -92,10 +92,10 @@ Users install the wheel from a release of this repository (see the README at the
 repository root). To build and test it: [../docs/development.md](../docs/development.md) §7.
 
 ```sh
-plugin/build_wheel.sh                    # writes dist/cudaq_ibm-<version>-py3-none-<platform>.whl
+plugin/build_wheel.sh                    # writes dist/qasm3_qpu_bridge-<version>-py3-none-<platform>.whl
 plugin/test_wheel.sh dist/*.whl 0.16.0   # install in a fresh environment and run the tests
 ```
 
-`python3 -m cudaq_ibm_plugin --install-nvqpp` links the installed package into the folder
+`python3 -m qasm3_qpu_bridge --install-nvqpp` links the installed package into the folder
 where `nvq++` looks for plugins. The link is tested; `nvq++` with this plugin is not
 **[U]**.

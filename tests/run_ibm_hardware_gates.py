@@ -19,7 +19,7 @@ root, with a local build (plugin/build_against_wheel.sh):
 
     python3 tests/run_ibm_hardware_gates.py --qubit-mark 0.90 --yes-spend-qpu-time
 
-With the installed wheel, set CUDAQ_IBM_PLUGIN=installed first.
+With the installed wheel, set QASM3_QPU_BRIDGE_PLUGIN=installed first.
 
 A free rehearsal of this script, against the fake IBM server instead of IBM
 (needs fastapi, uvicorn and python-multipart; every qubit must give 100%):

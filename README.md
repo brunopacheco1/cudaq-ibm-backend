@@ -1,6 +1,11 @@
-# cudaq-ibm-backend
+# qasm3-qpu-bridge
 
-Run [CUDA-Q](https://github.com/NVIDIA/cuda-quantum) kernels on IBM Quantum hardware.
+Unofficial [CUDA-Q](https://github.com/NVIDIA/cuda-quantum) backend for IBM Quantum
+hardware: run CUDA-Q kernels on IBM's quantum computers. Not affiliated with IBM or NVIDIA.
+
+The package is called `qasm3-qpu-bridge`; this repository still has its first name,
+`cudaq-ibm-backend`. Why the name has neither "IBM" nor "CUDA-Q" in it:
+[decision 0020](docs/decisions/0020-rename-to-qasm3-qpu-bridge.md).
 
 CUDA-Q is NVIDIA's open-source, vendor-neutral quantum SDK. It supports many
 hardware providers, but **IBM is not one of them**. This project adds that
@@ -11,7 +16,7 @@ quantum ideas behind each step.
 > NVIDIA. Version 0.1.0 runs `cudaq.sample` on IBM hardware from a wheel for Linux: on
 > `ibm_fez` a Bell pair reached a fidelity of 0.952 (2026-11-12) and a 5-qubit GHZ state
 > 90% of 1000 shots in `00000` or `11111` (2026-11-10). What works and what does not is
-> listed [below](#what-works-and-what-does-not). Not on PyPI; expect breaking changes when
+> listed [below](#what-works-and-what-does-not). Not on PyPI yet; expect breaking changes when
 > CUDA-Q changes `sample` and `observe`. Milestones and risks:
 > [docs/roadmap.md](docs/roadmap.md).
 
@@ -26,12 +31,15 @@ repository. Replace `<version>` with the release you want, e.g. `0.1.0`:
 
 ```bash
 pip install cudaq
-pip install "https://github.com/brunopacheco1/cudaq-ibm-backend/releases/download/v<version>/cudaq_ibm-<version>-py3-none-manylinux_2_28_$(uname -m).whl"
+pip install "https://github.com/brunopacheco1/cudaq-ibm-backend/releases/download/v<version>/qasm3_qpu_bridge-<version>-py3-none-manylinux_2_28_$(uname -m).whl"
 ```
 
 That is all: `import cudaq` finds the plugin by itself. To build the wheel yourself, see
-[docs/development.md](docs/development.md) §7. The package is not on PyPI, and its name
-`cudaq-ibm` is a working name.
+[docs/development.md](docs/development.md) §7. The package is not on PyPI yet.
+
+Releases up to 0.1.0 used the working name `cudaq-ibm` (file `cudaq_ibm-<version>-...whl`).
+If you have one installed, remove it first, so that only one package adds the target `ibm`:
+`pip uninstall cudaq-ibm`.
 
 ## Use
 

@@ -86,7 +86,7 @@ once. This copies CUDA-Q's qBraid helper, the only one of the 11 helpers in 0.16
 retries anything: its results fetch, 3 tries, 2 s and 4 s, the HTTP status read from
 `RestClient`'s error text ("status code N") **[V]** `QbraidServerHelper.cpp:191-348`.
 IBM's own client retries every request 5 times **[V]** `qiskit-ibm-runtime` 0.52.0,
-`api/session.py`; we chose the smaller rule. For tests, `CUDAQ_IBM_RETRY_WAITS_MS` sets
+`api/session.py`; we chose the smaller rule. For tests, `QASM3_QPU_BRIDGE_RETRY_WAITS_MS` sets
 the pauses (a comma-separated list; empty means no retry). The job POST and the polls are
 CUDA-Q's and not retried by anyone ([upstream.md](upstream.md) #13).
 
@@ -222,7 +222,7 @@ Content-Type:  application/json
 | `tests/test_target_yml.py` | Compiles kernels with the pipeline of `ibm.yml.in` using pip `cudaq` and checks which gates come out (§9.7). In CI | Done |
 | `plugin/CMakeLists.txt` | Builds the library and the target file inside a CUDA-Q source build, as an external project | From `mock_rest` |
 | `plugin/build_against_wheel.sh` | Builds the same two files against pip `cudaq`, without a source build ([development.md](development.md) §6). CI and the wheel use it | Done (M4) |
-| `plugin/build_wheel.sh`, `plugin/packaging/*` | The wheel `cudaq-ibm`: Python package `cudaq_ibm_plugin` with a `cudaq.backends` entry point around the library; `wheel_platform.py` chooses the platform tag ([development.md](development.md) §7) | Done (M4) |
+| `plugin/build_wheel.sh`, `plugin/packaging/*` | The wheel `qasm3-qpu-bridge` (until 0.1.0: `cudaq-ibm`, [decision 0020](decisions/0020-rename-to-qasm3-qpu-bridge.md)): Python package `qasm3_qpu_bridge` with a `cudaq.backends` entry point around the library; `wheel_platform.py` chooses the platform tag ([development.md](development.md) §7) | Done (M4) |
 | `plugin/test_wheel.sh`, `tests/plugin_under_test.py` | Installs a wheel next to pip `cudaq` in a fresh environment and runs the fake-server scripts with the installed plugin. In CI (`wheels.yml`) | Done (M4) |
 | `tests/fake_ibm_server.py`, `tests/test_fake_server.py`, `tests/run_fake_ibm.py` | Fake IBM with the `ibm_fez` wiring, its own tests (CI), and end-to-end runs through the built plugin (§7) | Done (M3) |
 | `tests/isa_simulator.py`, `tests/test_isa_simulator.py` | Statevector simulator for native-gate circuits (`rz`, `sx`, `x`, `cz`, measurements at the end), no noise; the fake server answers jobs with it. The quantum functions are Bruno's. Its tests compare it with Qiskit (CI) | Done (M4) |

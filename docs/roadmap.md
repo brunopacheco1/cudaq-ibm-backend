@@ -27,8 +27,9 @@ rough, for part-time work. Each milestone is shippable.
    `getHeaders()` on every poll). Follow the answer; the pull request comes after it.
 2. After M4: use the release (`v0.1.0`) and collect what breaks. Open items: a macOS
    wheel ([decision 0014](decisions/0014-first-release-for-linux-x86-64-and-aarch64.md));
-   the package name before PyPI
-   ([decision 0015](decisions/0015-github-release-first-settle-the-name-before-pypi.md));
+   PyPI, now that the name is `qasm3-qpu-bridge`
+   ([decision 0020](decisions/0020-rename-to-qasm3-qpu-bridge.md)): the first release under
+   that name, then the upload (Bruno);
    `emulate=True` and `observe` once CUDA-Q's announced change to `sample` and `observe`
    is out (decisions [0018](decisions/0018-refuse-emulate.md) and
    [0019](decisions/0019-no-observe-in-the-first-release.md)); `nvq++` with the plugin,
@@ -100,4 +101,4 @@ Evidence is in the linked decision records.
 | IBM API drift (service renamed; legacy names until 2026-11-21) | **[V]** | Watch the changelog; the fake server must follow |
 | `check-ibm` lit test likely fails without credentials | Closed 2026-11-11: the test was removed, never run ([architecture.md](architecture.md) §8 item 3) | The fake-server scripts cover what it checked |
 | No macOS wheel: on a Mac the plugin runs only in a Linux container | Open ([decision 0014](decisions/0014-first-release-for-linux-x86-64-and-aarch64.md)) | Later, when someone needs it |
-| The package name `cudaq-ibm` contains "IBM" | Open: working name on a GitHub Release only ([decision 0015](decisions/0015-github-release-first-settle-the-name-before-pypi.md)) | Settle it before any upload to PyPI |
+| The package name `cudaq-ibm` contains "IBM" | Closed 2026-12-18: renamed to `qasm3-qpu-bridge` ([decision 0020](decisions/0020-rename-to-qasm3-qpu-bridge.md)). IBM's answer to Bruno's question is still pending | Read IBM's answer when it comes; a PyPI name is only held once the first file is uploaded |

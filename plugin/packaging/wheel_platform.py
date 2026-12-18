@@ -16,7 +16,7 @@ cudaq's tag:
 
 - not newer: print cudaq's tag;
 - newer: print "linux_<machine>", the tag for "this machine only", and say
-  why on stderr. With CUDAQ_IBM_REQUIRE_PORTABLE=1 (release builds) this case
+  why on stderr. With QASM3_QPU_BRIDGE_REQUIRE_PORTABLE=1 (release builds) this case
   is an error.
 """
 
@@ -67,7 +67,7 @@ def main() -> int:
     local = f"linux_{platform.machine()}"
     reason = (f"the library needs glibc {needs[0]}.{needs[1]}, cudaq's tag "
               f"is {tag}")
-    if os.environ.get("CUDAQ_IBM_REQUIRE_PORTABLE") == "1":
+    if os.environ.get("QASM3_QPU_BRIDGE_REQUIRE_PORTABLE") == "1":
         print(f"error: {reason}. Build in a manylinux image "
               "(plugin/build_wheel.sh says how).", file=sys.stderr)
         return 1

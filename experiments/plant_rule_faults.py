@@ -65,7 +65,7 @@ def main() -> int:
         "y: becomes z": in_rule("ruleY", "  o.x(a);\n", ""),
     }
     env = dict(os.environ, PYTHON=sys.executable)
-    env.pop("CUDAQ_IBM_PLUGIN", None)      # the local build, not a wheel
+    env.pop("QASM3_QPU_BRIDGE_PLUGIN", None)      # the local build, not a wheel
 
     def build() -> bool:
         done = subprocess.run(["plugin/build_against_wheel.sh"], env=env,

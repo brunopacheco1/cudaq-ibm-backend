@@ -1,6 +1,7 @@
 # 0015. Wheels on a GitHub Release first; settle the name before PyPI
 
-Date: 2026-11-10. Status: accepted.
+Date: 2026-11-10. Status: accepted; the working name `cudaq-ibm` is superseded by
+[0020](0020-rename-to-qasm3-qpu-bridge.md).
 Tags: **[V]** verified (source given), **[U]** unverified.
 
 ## Context

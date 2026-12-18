@@ -292,7 +292,7 @@ def jobs_in_a_row(count):
     ibm()
     import resource
     before = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
-    files_before = len(glob.glob("/tmp/cudaq-ibm-device-*"))
+    files_before = len(glob.glob("/tmp/qasm3-qpu-bridge-device-*"))
     t = time.monotonic()
     for k in range(count):
         got = counts(cudaq.sample(flip, k % 4, shots_count=20))
@@ -300,7 +300,7 @@ def jobs_in_a_row(count):
             return {"outcome": "WRONG", "detail": f"job {k}: {got}"}
     took = time.monotonic() - t
     after = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
-    files = len(glob.glob("/tmp/cudaq-ibm-device-*")) - files_before
+    files = len(glob.glob("/tmp/qasm3-qpu-bridge-device-*")) - files_before
     return {"outcome": "same", "seconds": round(took, 1),
             "detail": f"{took / count * 1000:.0f} ms per job; peak memory grew {(after - before) / 1024:.0f} MB; "
                       f"{files} device file(s) in /tmp while running"}
@@ -339,7 +339,7 @@ def a_6_processes_at_once():
              for k in range(6)]
     outs = [p.communicate(timeout=150) for p in procs]
     bad = [e[-300:] for o, e in outs if "fine" not in o]
-    left = glob.glob("/tmp/cudaq-ibm-device-*")
+    left = glob.glob("/tmp/qasm3-qpu-bridge-device-*")
     return {"outcome": "same" if not bad else "WRONG",
             "detail": (f"6 processes x 15 jobs, all right; device files left in /tmp afterwards: {len(left)}"
                        if not bad else bad[0])}

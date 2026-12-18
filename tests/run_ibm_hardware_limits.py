@@ -37,7 +37,7 @@ root, with a local build (plugin/build_against_wheel.sh):
 
     python3 tests/run_ibm_hardware_limits.py --yes-spend-qpu-time
 
-With the installed wheel, set CUDAQ_IBM_PLUGIN=installed first. Fewer jobs:
+With the installed wheel, set QASM3_QPU_BRIDGE_PLUGIN=installed first. Fewer jobs:
 --parts depth, --widths 5,20, --depths 1,101.
 
 A free rehearsal against the fake IBM server instead of IBM (needs fastapi,

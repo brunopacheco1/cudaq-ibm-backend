@@ -9,7 +9,7 @@
     python3 experiments/limits/run.py --report out.md  # also write a table
 
 Needs the built plugin (plugin/build_against_wheel.sh, or the installed wheel
-with CUDAQ_IBM_PLUGIN=installed) and: pip install fastapi uvicorn
+with QASM3_QPU_BRIDGE_PLUGIN=installed) and: pip install fastapi uvicorn
 python-multipart stim. Nothing here touches IBM: every probe passes the
 localhost urls (lib.py).
 
@@ -200,7 +200,7 @@ def main():
     parser.add_argument("--only", default="", help="substring of probe names")
     parser.add_argument("--jobs", type=int, default=4)
     parser.add_argument("--timeout", type=int, default=300)
-    parser.add_argument("--logs", default="/tmp/cudaq-ibm-limit-probes")
+    parser.add_argument("--logs", default="/tmp/qasm3-qpu-bridge-limit-probes")
     parser.add_argument("--report", help="write a Markdown table here")
     parser.add_argument("--about", default="", help="a line for the report")
     args = parser.parse_args()
