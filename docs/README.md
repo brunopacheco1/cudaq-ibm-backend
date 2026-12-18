@@ -1,7 +1,7 @@
 # Docs
 
 The top-level [README](../README.md) is for **users**: what this is, how to install and run it.
-This folder is for **contributors**: how the plugin works, why it is built this way, what is
+This folder is for **contributors** (start with [CONTRIBUTING.md](../CONTRIBUTING.md)): how the plugin works, why it is built this way, what is
 next, and how to work on it.
 
 | Page | What it answers | Kind |
@@ -11,6 +11,7 @@ next, and how to work on it.
 | [roadmap.md](roadmap.md) | Where are we, what is next, what could go wrong? | Living |
 | [development.md](development.md) | How do I build and test it? (Linux dev container) | Living |
 | [upstream.md](upstream.md) | What should be fixed in CUDA-Q itself? | Living list |
+| [maintenance.md](maintenance.md) | Which CUDA-Q versions are supported, who ports, how releases happen, end of life | Living |
 
 ## Conventions
 
@@ -69,3 +70,7 @@ one "superseded by NNNN".
 | [0017](decisions/0017-keep-idle-qubits-remove-dqe.md) | Keep idle qubits: remove `dqe` from the pipeline | 2026-11-10 |
 | [0018](decisions/0018-refuse-emulate.md) | Refuse `emulate=True` with a clear error | 2026-11-10 |
 | [0019](decisions/0019-no-observe-in-the-first-release.md) | No `cudaq.observe` in the first release; expectation values from `sample` | 2026-11-10 |
+| [0020](decisions/0020-rename-to-qasm3-qpu-bridge.md) | Rename the package to qasm3-qpu-bridge | 2026-12-18 |
+| [0021](decisions/0021-publish-final-versions-to-pypi.md) | Publish final versions to PyPI by trusted publishing | 2026-12-18 |
+| [0022](decisions/0022-move-to-cudaq-0-17.md) | Move to CUDA-Q 0.17 only; refuse `observe` in Python; calibration once per `set_target` | 2026-12-18 |
+| [0023](decisions/0023-maintenance-policy.md) | Maintenance policy: latest CUDA-Q only, ports within 6 weeks, hardware check before a final release | 2026-12-18 |

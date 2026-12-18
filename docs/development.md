@@ -365,7 +365,8 @@ four `test` jobs passed. First release, the same day **[V]**
 the tag `v0.1.0rc1` built and tested both wheels again and the `release` job created the
 pre-release [v0.1.0rc1](https://github.com/brunopacheco1/qasm3-qpu-bridge/releases/tag/v0.1.0rc1).
 
-**To make a release** (Bruno):
+**To make a release** (Bruno). The rules (a release candidate and a hardware check before
+every final version) are in [maintenance.md](maintenance.md) §4.
 
 1. Set `version` in `plugin/packaging/pyproject.toml`, merge.
 2. Tag that commit on `main` and push the tag: `git tag v0.2.0rc1 && git push origin v0.2.0rc1`.
