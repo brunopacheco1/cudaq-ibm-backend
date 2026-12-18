@@ -261,7 +261,19 @@ Gates are in circuit order. How the last three follow from each other: `ry(θ) =
 rz(π/2)` (turn Y onto X, rotate, turn back), then merge neighbouring `rz`; `u3 = rz(λ) ry(θ) rz(φ)`,
 then merge again. Each rule is tested at several angles, including negative ones and π.
 
-CUDA-Q's decomposition leaves `y` and `u3` in the output **[V]** observed QASM2, 2026-11-08.
+CUDA-Q's decomposition leaves `y` in the output **[V]** observed QASM2, 2026-11-08.
+
+**`ruleU3` never runs for users.** Before the target's own pipeline, CUDA-Q runs
+`jit-deploy-pipeline` for every hardware target, and it always applies the
+`U3ToRotations` decomposition, so every `u3` reaches the plugin as `rz rx rz` **[V]**
+`createTargetDeployPipeline` in `Pipelines.cpp` at 0.16.0, 0.17.0 and on `main`
+(2026-12-18); the Quake still has `quake.u3` after `hw-jit-prep-pipeline` and none after
+`jit-deploy-pipeline`. Adding `u3` to the target's basis does not change it. Only
+CUDA-Q's undocumented experimental API (`cudaq._experimental`, `override_pass_pipeline`
+without `U3ToRotations`) delivers a whole `u3`; then the plugin rewrites it as in the
+table **[V]** fake server, 2026-12-18. The rule stays as a safety net for a future CUDA-Q
+that stops splitting `u3`; the unit test proves it (Bruno, 2026-12-18: keep it, no
+hardware run).
 Any gate without a rule (for example `swap`) makes the converter throw; the second
 `decomposition` in the pipeline removes the router's swaps before that (§9.7).
 
@@ -831,8 +843,9 @@ What it shows: the rules for `rx`, `ry`, `z` and `y` are right on a chip, for th
 the kernel was built to catch. Each of the 11 wrong rules planted in §7 leaves a qubit at
 54% or less; here the lowest qubit is at 97.5%. Limits:
 
-- `ruleU3` did not run. From a builder kernel `u3` reaches the plugin as `rz`, `rx`, `rz`
-  (§6), so labels 8 and 9 test CUDA-Q's split and the `rx` rule at two more angles.
+- `ruleU3` did not run. Every `u3` reaches the plugin as `rz`, `rx`, `rz` (§6: CUDA-Q
+  always splits it), so labels 8 and 9 test CUDA-Q's split and the `rx` rule at two more
+  angles.
 - A few fixed angles, one run, one chip, one calibration.
 - An outcome test cannot see the sign of every `rz` flipped at once: all probabilities
   stay equal. The unit tests compare matrices up to a global phase and do see it (§5).

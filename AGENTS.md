@@ -104,8 +104,9 @@ When you add a rewrite rule (after Bruno has derived it), add a case to `kRuleCa
   Results must be reversed.
 - CUDA-Q's `Future::get` calls `getHeaders()` once per job, so tokens can expire during long
   polls ([decision 0004](docs/decisions/0004-accept-token-expiry-in-v1.md)).
-- The decomposition pipeline leaves `y` and `u3` in the QASM2 output; the converter must
-  handle or reject them.
+- The decomposition pipeline leaves `y` in the QASM2 output; the converter must handle it.
+  `u3` never arrives (CUDA-Q's `jit-deploy-pipeline` always splits it); `ruleU3` is kept
+  as a safety net ([docs/architecture.md](docs/architecture.md) §6).
 - The dev container image also ships an older `cudaq`. `cudaq.__file__` must point into
   `/work/cuda-quantum/build/python`.
 - Never `pip install` the Python prototype inside the dev container.
