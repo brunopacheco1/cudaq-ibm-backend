@@ -368,9 +368,22 @@ pre-release [v0.1.0rc1](https://github.com/brunopacheco1/qasm3-qpu-bridge/releas
 **To make a release** (Bruno):
 
 1. Set `version` in `plugin/packaging/pyproject.toml`, merge.
-2. Tag that commit on `main` and push the tag: `git tag v0.1.0rc1 && git push origin v0.1.0rc1`.
-3. The workflow builds, tests and publishes. A version with letters (`0.1.0rc1`) becomes
-   a pre-release.
+2. Tag that commit on `main` and push the tag: `git tag v0.2.0rc1 && git push origin v0.2.0rc1`.
+3. The workflow builds, tests and publishes. A version with letters (`0.2.0rc1`) becomes
+   a GitHub pre-release only. A final version (`0.2.0`) becomes a GitHub Release and,
+   after that, an upload to PyPI (job `pypi`), held until you approve it in the run if
+   the environment `pypi` asks for a reviewer.
+
+The upload uses PyPI's *trusted publishing*: PyPI accepts files from this workflow
+without an API token, because GitHub vouches for the run (OIDC) **[V]**
+https://docs.pypi.org/trusted-publishers/ (read 2026-12-18). Set up once (Bruno):
+
+- On pypi.org, **Your account → Publishing → Add a new pending publisher → GitHub**:
+  PyPI project `qasm3-qpu-bridge`, owner `brunopacheco1`, repository `qasm3-qpu-bridge`,
+  workflow `wheels.yml`, environment `pypi`. A pending publisher does not reserve the
+  name; the first upload does.
+- On GitHub, **Settings → Environments → New environment** `pypi`. Add yourself under
+  *Required reviewers*, so every upload waits for your click.
 
 A release cannot be taken back cleanly once someone has downloaded it: make a new version
 instead of replacing files. The same holds for a tag: if the release job fails, fix it and
@@ -382,7 +395,7 @@ the container the folder you are in, and from your home folder that would be all
 files.
 
 ```bash
-cd cudaq-ibm-backend
+cd qasm3-qpu-bridge      # your clone
 podman run -d --name cudaq-ibm-rc -v "$PWD":/repo:ro docker.io/library/python:3.12-slim sleep infinity
 v=0.1.0   # the release to try
 podman exec cudaq-ibm-rc bash -c "pip install -q cudaq \"https://github.com/brunopacheco1/qasm3-qpu-bridge/releases/download/v$v/qasm3_qpu_bridge-$v-py3-none-manylinux_2_28_\$(uname -m).whl\""
@@ -398,6 +411,4 @@ This passed on 2026-11-11 with `v0.1.0rc1` **[V]**, when the wheel was still cal
 [architecture.md](architecture.md) §9.8.
 
 Not covered: macOS (open item, [decision 0014](decisions/0014-first-release-for-linux-x86-64-and-aarch64.md));
-`nvq++` itself (pip `cudaq` has no `nvq++`, so only the link is checked) **[U]**; PyPI
-([decision 0015](decisions/0015-github-release-first-settle-the-name-before-pypi.md): the
-name must be settled first).
+`nvq++` itself (pip `cudaq` has no `nvq++`, so only the link is checked) **[U]**.

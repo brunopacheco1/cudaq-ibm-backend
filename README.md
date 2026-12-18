@@ -16,7 +16,7 @@ quantum ideas behind each step.
 > NVIDIA. Version 0.1.0 runs `cudaq.sample` on IBM hardware from a wheel for Linux: on
 > `ibm_fez` a Bell pair reached a fidelity of 0.952 (2026-11-12) and a 5-qubit GHZ state
 > 90% of 1000 shots in `00000` or `11111` (2026-11-10). What works and what does not is
-> listed [below](#what-works-and-what-does-not). Not on PyPI yet; expect breaking changes when
+> listed [below](#what-works-and-what-does-not). On PyPI from 0.2.0; expect breaking changes when
 > CUDA-Q changes `sample` and `observe`. Milestones and risks:
 > [docs/roadmap.md](docs/roadmap.md).
 
@@ -25,17 +25,14 @@ quantum ideas behind each step.
 You need Linux (x86_64 or aarch64, glibc 2.28 or newer) and Python 3.11 to 3.14: the same
 as pip `cudaq` 0.16. On a Mac, use a Linux container.
 
-Wheels are attached to the
-[releases](https://github.com/brunopacheco1/qasm3-qpu-bridge/releases) of this
-repository. Replace `<version>` with the release you want, e.g. `0.1.0`:
-
 ```bash
-pip install cudaq
-pip install "https://github.com/brunopacheco1/qasm3-qpu-bridge/releases/download/v<version>/qasm3_qpu_bridge-<version>-py3-none-manylinux_2_28_$(uname -m).whl"
+pip install qasm3-qpu-bridge      # also installs a matching cudaq
 ```
 
-That is all: `import cudaq` finds the plugin by itself. To build the wheel yourself, see
-[docs/development.md](docs/development.md) §7. The package is not on PyPI yet.
+That is all: `import cudaq` finds the plugin by itself. The same wheels, and release
+candidates, are attached to the
+[releases](https://github.com/brunopacheco1/qasm3-qpu-bridge/releases) of this repository.
+To build the wheel yourself, see [docs/development.md](docs/development.md) §7.
 
 Releases up to 0.1.0 used the working name `cudaq-ibm` (file `cudaq_ibm-<version>-...whl`).
 If you have one installed, remove it first, so that only one package adds the target `ibm`:

@@ -27,9 +27,9 @@ rough, for part-time work. Each milestone is shippable.
    `getHeaders()` on every poll). Follow the answer; the pull request comes after it.
 2. After M4: use the release (`v0.1.0`) and collect what breaks. Open items: a macOS
    wheel ([decision 0014](decisions/0014-first-release-for-linux-x86-64-and-aarch64.md));
-   PyPI, now that the name is `qasm3-qpu-bridge`
-   ([decision 0020](decisions/0020-rename-to-qasm3-qpu-bridge.md)): the first release under
-   that name, then the upload (Bruno);
+   PyPI: the workflow uploads final versions by trusted publishing
+   ([decision 0021](decisions/0021-publish-final-versions-to-pypi.md)); Bruno sets up the
+   publisher on pypi.org and tags the first release under the new name (`v0.2.0`);
    `emulate=True` and `observe` once CUDA-Q's announced change to `sample` and `observe`
    is out (decisions [0018](decisions/0018-refuse-emulate.md) and
    [0019](decisions/0019-no-observe-in-the-first-release.md)); `nvq++` with the plugin,
