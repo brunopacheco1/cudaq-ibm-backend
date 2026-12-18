@@ -29,7 +29,7 @@ IBM Quantum instance).
 
 Supported: `cudaq.sample` on Linux (x86_64 and aarch64), `cudaq` 0.16. Not supported yet:
 `cudaq.observe`, `emulate=True`, macOS. Documentation, limits and source:
-https://github.com/brunopacheco1/cudaq-ibm-backend
+https://github.com/brunopacheco1/qasm3-qpu-bridge
 
 IBM, IBM Quantum and Qiskit are trademarks of International Business Machines
 Corporation, registered in many jurisdictions worldwide. CUDA-Q is a product of NVIDIA

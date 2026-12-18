@@ -3,8 +3,8 @@
 Unofficial [CUDA-Q](https://github.com/NVIDIA/cuda-quantum) backend for IBM Quantum
 hardware: run CUDA-Q kernels on IBM's quantum computers. Not affiliated with IBM or NVIDIA.
 
-The package is called `qasm3-qpu-bridge`; this repository still has its first name,
-`cudaq-ibm-backend`. Why the name has neither "IBM" nor "CUDA-Q" in it:
+Until 2026-12-18 the package was called `cudaq-ibm` and this repository
+`cudaq-ibm-backend`. Why the new name has neither "IBM" nor "CUDA-Q" in it:
 [decision 0020](docs/decisions/0020-rename-to-qasm3-qpu-bridge.md).
 
 CUDA-Q is NVIDIA's open-source, vendor-neutral quantum SDK. It supports many
@@ -26,12 +26,12 @@ You need Linux (x86_64 or aarch64, glibc 2.28 or newer) and Python 3.11 to 3.14:
 as pip `cudaq` 0.16. On a Mac, use a Linux container.
 
 Wheels are attached to the
-[releases](https://github.com/brunopacheco1/cudaq-ibm-backend/releases) of this
+[releases](https://github.com/brunopacheco1/qasm3-qpu-bridge/releases) of this
 repository. Replace `<version>` with the release you want, e.g. `0.1.0`:
 
 ```bash
 pip install cudaq
-pip install "https://github.com/brunopacheco1/cudaq-ibm-backend/releases/download/v<version>/qasm3_qpu_bridge-<version>-py3-none-manylinux_2_28_$(uname -m).whl"
+pip install "https://github.com/brunopacheco1/qasm3-qpu-bridge/releases/download/v<version>/qasm3_qpu_bridge-<version>-py3-none-manylinux_2_28_$(uname -m).whl"
 ```
 
 That is all: `import cudaq` finds the plugin by itself. To build the wheel yourself, see
