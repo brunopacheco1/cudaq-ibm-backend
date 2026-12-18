@@ -8,7 +8,8 @@ name: wheels
 #            fresh environment and runs the fake-server tests with it, on the
 #            oldest system the wheel claims and on a current one;
 #   release: only for a tag "v<version>": the tested wheels go to a GitHub
-#            Release.
+#            Release;
+#   pypi:    only for a final version tag (no rc): the same wheels go to PyPI.
 #
 # Nothing here touches IBM.
 on:
@@ -116,6 +117,8 @@ jobs:
     runs-on: ubuntu-24.04
     permissions:
       contents: write   # to create the release
+    outputs:
+      prerelease: ${{ steps.kind.outputs.prerelease }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
@@ -133,6 +136,16 @@ jobs:
               echo "error: no $wheel. Does the tag match the version in" \
                    "plugin/packaging/pyproject.toml?"; exit 1; }
           done
+      - name: Final version or pre-release?
+        id: kind
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          # A version with letters (0.1.0rc1) is a pre-release.
+          if [[ "$version" =~ [a-z] ]]; then
+            echo "prerelease=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "prerelease=false" >> "$GITHUB_OUTPUT"
+          fi
       - name: Create the release with the two wheels
         env:
           GH_TOKEN: ${{ github.token }}
@@ -144,3 +157,28 @@ jobs:
           gh release create "$GITHUB_REF_NAME" dist/*.whl \
             --title "qasm3-qpu-bridge $version" --generate-notes --verify-tag \
             $prerelease
+
+  # Final versions only (no letters: 0.2.0, not 0.2.0rc1). A file on PyPI can
+  # never be replaced, so a release candidate stays on GitHub as the last test
+  # before this step. No API token: PyPI trusts this workflow by "trusted
+  # publishing" (OIDC), set up once by Bruno on pypi.org for this repository,
+  # this file and the environment "pypi" (docs/development.md, section 7).
+  pypi:
+    name: Upload to PyPI
+    if: startsWith(github.ref, 'refs/tags/v') && needs.release.outputs.prerelease == 'false'
+    needs: release
+    runs-on: ubuntu-24.04
+    environment:
+      name: pypi
+      url: https://pypi.org/project/qasm3-qpu-bridge/
+    permissions:
+      id-token: write   # trusted publishing; nothing else
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: wheel-*
+          path: dist
+          merge-multiple: true
+      - uses: pypa/gh-action-pypi-publish@release/v1
+        with:
+          packages-dir: dist/

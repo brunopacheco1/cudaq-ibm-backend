@@ -8,7 +8,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "qasm3-qpu-bridge"       # no IBM or NVIDIA name in it: docs/decisions/0020
-version = "0.1.0"            # the release tag must be "v" + this
+version = "0.2.0"            # the release tag must be "v" + this
 description = "Unofficial CUDA-Q backend for IBM Quantum hardware: cudaq.set_target(\"ibm\"). Not affiliated with IBM or NVIDIA."
 readme = "README.md"
 license = "Apache-2.0"
